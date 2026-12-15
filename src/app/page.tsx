@@ -740,60 +740,60 @@ export default function ZeroTraceBlueprintHomePage() {
       {/* 1. TAILORED ZEROTRACE BLUEPRINT TOP NAVIGATION BAR                    */}
       {/* ===================================================================== */}
       <header className="sticky top-0 z-40 bg-black/95 backdrop-blur border-b border-line">
-        <div className="w-full sm:w-[95%] xl:w-[90%] max-w-[1600px] mx-auto sm:border-x border-line flex items-stretch justify-between">
+        <div className="w-full sm:w-[95%] xl:w-[90%] max-w-[1600px] mx-auto sm:border-x border-line flex items-stretch justify-between overflow-hidden">
           <Link
             href="/"
-            className="px-3.5 sm:px-6 lg:px-8 py-2.5 border-r border-line flex items-center shrink-0"
+            className="px-3.5 sm:px-5 py-2.5 border-r border-line flex items-center shrink-0"
           >
             <ZeroTraceLogo size={30} showWordmark subtitle="SELF-OSINT // T3N TEE" />
           </Link>
 
-          <nav className="hidden xl:flex items-stretch flex-1 mono text-[10.5px] tracking-[0.14em] uppercase text-muted whitespace-nowrap">
+          <nav className="hidden xl:flex items-stretch flex-1 min-w-0 mono text-[10px] 2xl:text-[10.5px] tracking-[0.1em] uppercase text-muted whitespace-nowrap">
             <a
               href="#why-tee"
-              className="px-4 xl:px-5 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
+              className="px-3 2xl:px-4 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
             >
-              {t("Why T3 TEE", "Kenapa T3 TEE")}
+              {t("Why TEE", "Kenapa TEE")}
             </a>
             <a
               href="#how-it-works"
-              className="px-4 xl:px-5 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
+              className="px-3 2xl:px-4 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
             >
-              {t("How It Works", "Cara Kerja")}
+              {t("Pipeline", "Cara Kerja")}
             </a>
             <a
               href="#attack-graph"
-              className="px-4 xl:px-5 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
+              className="px-3 2xl:px-4 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
             >
-              {t("Attack-Path Graph", "Graf Serangan")}
+              {t("Attack Graph", "Graf Serangan")}
             </a>
             <a
               href="#redactor"
-              className="px-4 xl:px-5 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
+              className="px-3 2xl:px-4 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
             >
-              {t("Live PII Redactor", "Simulasi Sensor PII")}
+              {t("PII Redactor", "Sensor PII")}
             </a>
             <a
               href="#vectors"
-              className="px-4 xl:px-5 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
+              className="px-3 2xl:px-4 flex items-center border-r border-line hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
             >
-              {t("4 OSINT Vectors", "4 Vektor OSINT")}
+              {t("4 Vectors", "4 Vektor")}
             </a>
             <Link
               href="/metrics"
-              className="px-4 xl:px-5 flex items-center border-r border-line text-ok/90 hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
+              className="px-3 2xl:px-4 flex items-center border-r border-line text-ok/90 hover:text-ok hover:bg-panel transition-colors whitespace-nowrap"
             >
-              {t("Audit Telemetry", "Telemetri Enclave")}
+              {t("Telemetry", "Telemetri")}
             </Link>
           </nav>
 
           <div className="flex items-stretch shrink-0">
-            <div className="px-2.5 sm:px-4 flex items-center border-x border-line">
+            <div className="px-2.5 sm:px-3.5 flex items-center border-l border-line">
               <LangSwitcher />
             </div>
             <Link
               href="/console"
-              className="px-3.5 sm:px-7 py-3 bg-ok text-black mono text-[10.5px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.12em] uppercase flex items-center justify-center gap-1.5 sm:gap-2 hover:bg-[#d7ff78] transition-all whitespace-nowrap"
+              className="px-3.5 sm:px-5 py-3 bg-ok text-black mono text-[10.5px] sm:text-[11px] font-bold tracking-[0.08em] sm:tracking-[0.1em] uppercase flex items-center justify-center gap-1.5 sm:gap-2 hover:bg-[#d7ff78] transition-all whitespace-nowrap"
             >
               <Radar size={14} strokeWidth={2.4} />
               <span className="sm:hidden">{t("Scan", "Cek")}</span>
