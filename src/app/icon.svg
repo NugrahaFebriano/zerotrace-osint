@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#000000" />
+  <rect x="1.5" y="1.5" width="61" height="61" stroke="#1e2619" stroke-width="1.5" />
+  <!-- Iconic ZeroTrace Z-Aperture Monolith (matches README banner brand mark) -->
+  <!-- Upper-right angled Z beam -->
+  <path d="M16 14H50L44 23H26L14 36V23L16 14Z" fill="#C5FF4A" />
+  <!-- Lower-left angled Z counter-beam -->
+  <path d="M50 28V41L48 50H14L20 41H38L50 28Z" fill="#C5FF4A" />
+  <!-- Negative-space octagonal enclave aperture -->
+  <polygon points="27,24 37,24 41,28 41,36 37,40 27,40 23,36 23,28" fill="#000000" />
+  <polygon points="28.5,26.5 35.5,26.5 38.5,29.5 38.5,34.5 35.5,37.5 28.5,37.5 25.5,34.5 25.5,29.5" stroke="#C5FF4A" stroke-width="2.2" fill="#000000" />
+  <!-- Core attestation pixel -->
+  <rect x="30" y="30" width="4" height="4" fill="#C5FF4A" />
+</svg>

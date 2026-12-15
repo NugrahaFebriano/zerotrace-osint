@@ -1,0 +1,38 @@
+{
+  "name": "zerotrace",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "t3:test-wasm": "cargo +stable-x86_64-pc-windows-gnu test --manifest-path contracts/zerotrace-enclave/Cargo.toml",
+    "t3:build-wasm": "cargo +stable-x86_64-pc-windows-gnu build --manifest-path contracts/zerotrace-enclave/Cargo.toml --target wasm32-wasip2 --release",
+    "t3:deploy": "tsx scripts/deploy-t3-contract.ts"
+  },
+  "dependencies": {
+    "@terminal3/t3n-sdk": "^5.46.0",
+    "ethers": "^6.17.0",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "nodemailer": "^10.6.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "ws": "^8.23.2"
+  }
+}

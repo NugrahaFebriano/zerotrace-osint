@@ -1,0 +1,40 @@
+// Host packages vendored from Terminal-3/trinity release testnet-v1.0.12:
+// host:interfaces@2.4.0 and host:tenant@2.0.0 (`tenant-base` world).
+package z:zerotrace-enclave@0.1.0;
+
+// Strictly `tenant-base` (no outbound HTTP capability inside this contract),
+// ensuring raw PII and verified identity tokens processed or stored in `z:<tid>:*`
+// can NEVER egress out of the enclave through this WASM component.
+world zerotrace-enclave {
+  import host:tenant/tenant-context@2.0.0;
+  import host:interfaces/logging@2.4.0;
+  import host:interfaces/kv-store@2.4.0;
+
+  export contracts;
+}
+
+interface contracts {
+  record generic-input {
+    input:        option<list<u8>>,
+    user-profile: option<list<u8>>,
+    context:      option<list<u8>>,
+  }
+
+  // Enforces the Anti-Doxxing / Verified Self-Ownership Mandate inside T3 TEE.
+  // Validates OTP or OAuth ownership proof, immediately destroys raw proof material,
+  // and records only a salted cryptographic ownership grant commitment in `z:<tid>:zerotrace_grants`.
+  verify-ownership: func(req: generic-input) -> result<list<u8>, string>;
+
+  // Zero-Exposure Identity Graph, PII Scrubbing (NIK, phone, email, secrets),
+  // Risk Scoring (0-100), and 32-byte CCF Merkle claims digest attestation.
+  // Rejects full-name dork findings unless caller holds a valid self-ownership grant.
+  scrub-and-score: func(req: generic-input) -> result<list<u8>, string>;
+
+  // Manages encrypted Continuous Watchdog & remediation checklist state in `z:<tid>:zerotrace_watchdog`
+  // keyed strictly to the self-calling user's DID (`is-delegated` refused).
+  manage-watchdog: func(req: generic-input) -> result<list<u8>, string>;
+
+  // Returns aggregate, 0%-PII adoption metrics from `z:<tid>:zerotrace_metrics`
+  // (unique DIDs audited, total TEE executions, exposures redacted, active watchdogs).
+  get-public-metrics: func(req: generic-input) -> result<list<u8>, string>;
+}

@@ -1,0 +1,63 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc & OS artifacts
+.DS_Store
+Thumbs.db
+*.pem
+*.key
+*.sqlite
+*.db
+
+# local IDE, AI coding assistants & workspace helpers (keep out of GitHub)
+/.vscode/
+/.idea/
+/.pawnpro/
+/.claude/
+/.agents/
+AGENTS.md
+CLAUDE.md
+.cursorrules
+.windsurfrules
+
+# debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.log
+
+# secrets & env files (NEVER commit .env.local!)
+.env*
+!.env.example
+
+# local encrypted enclave vault & ALL Rust Cargo build caches (hundreds of MBs)
+/.zerotrace-state/
+/contracts/*/target/
+target/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
