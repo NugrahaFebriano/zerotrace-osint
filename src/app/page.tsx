@@ -4,17 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
-  ArrowDown,
   ArrowRight,
   CheckCircle2,
   FileWarning,
   Fingerprint,
   GitBranch,
   Lock,
+  Pause,
+  Play,
   Radar,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { AttackGraph } from "@/components/AttackGraph";
 import { ZeroTraceLogo } from "@/components/ZeroTraceLogo";
@@ -662,6 +662,7 @@ export default function ZeroTraceBlueprintHomePage() {
   const [activeGraphCase, setActiveGraphCase] = useState(0);
   const [showGraphPayload, setShowGraphPayload] = useState(false);
   const [traceIdx, setTraceIdx] = useState(0);
+  const [motionPaused, setMotionPaused] = useState(false);
 
   // Interactive WASM PII Redaction Playground state
   const [sandboxSubject, setSandboxSubject] = useState(SANDBOX_PRESETS[0].subject);
@@ -678,13 +679,14 @@ export default function ZeroTraceBlueprintHomePage() {
       .catch(() => {});
   }, []);
 
-  // Kinetic live enclave trace ticker in Hero
+  // Kinetic live enclave trace ticker in Hero (respects user pause control, R-39)
   useEffect(() => {
+    if (motionPaused) return;
     const timer = setInterval(() => {
       setTraceIdx((prev) => (prev + 1) % HERO_LIVE_TRACE.length);
     }, 2800);
     return () => clearInterval(timer);
-  }, []);
+  }, [motionPaused]);
 
   const scrubbedPreview = useMemo(
     () => livePreviewScrub(sandboxInput, sandboxSubject),
@@ -735,7 +737,11 @@ export default function ZeroTraceBlueprintHomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col overflow-x-hidden selection:bg-ok selection:text-black">
+    <div
+      className={`min-h-screen bg-bg text-text flex flex-col overflow-x-hidden selection:bg-ok selection:text-black ${
+        motionPaused ? "zt-motion-paused" : ""
+      }`}
+    >
       {/* ===================================================================== */}
       {/* 1. TAILORED ZEROTRACE BLUEPRINT TOP NAVIGATION BAR                    */}
       {/* ===================================================================== */}
@@ -802,25 +808,25 @@ export default function ZeroTraceBlueprintHomePage() {
           </div>
         </div>
 
-        {/* Mobile / Tablet Quick Section Strip */}
-        <nav className="xl:hidden border-t border-line bg-black/95 overflow-x-auto">
-          <div className="flex items-center mono text-[10px] tracking-[0.12em] uppercase text-muted whitespace-nowrap px-2">
-            <a href="#why-tee" className="px-3 py-2 hover:text-ok">
+        {/* Mobile / Tablet Quick Section Strip (44px tap targets, R-03) */}
+        <nav className="xl:hidden border-t border-line bg-black/95 overflow-x-auto" aria-label="Section navigation">
+          <div className="flex items-center mono text-[10.5px] tracking-[0.12em] uppercase text-muted whitespace-nowrap px-2">
+            <a href="#why-tee" className="min-h-[44px] px-3 flex items-center hover:text-ok">
               {t("Why T3 TEE", "Kenapa TEE")}
             </a>
-            <a href="#how-it-works" className="px-3 py-2 border-l border-line hover:text-ok">
+            <a href="#how-it-works" className="min-h-[44px] px-3 flex items-center border-l border-line hover:text-ok">
               {t("Pipeline", "Cara Kerja")}
             </a>
-            <a href="#attack-graph" className="px-3 py-2 border-l border-line hover:text-ok">
+            <a href="#attack-graph" className="min-h-[44px] px-3 flex items-center border-l border-line hover:text-ok">
               {t("Attack Graph", "Graf Serangan")}
             </a>
-            <a href="#redactor" className="px-3 py-2 border-l border-line hover:text-ok">
+            <a href="#redactor" className="min-h-[44px] px-3 flex items-center border-l border-line hover:text-ok">
               {t("PII Redactor", "Sensor PII")}
             </a>
-            <a href="#vectors" className="px-3 py-2 border-l border-line hover:text-ok">
+            <a href="#vectors" className="min-h-[44px] px-3 flex items-center border-l border-line hover:text-ok">
               {t("Vectors", "Vektor")}
             </a>
-            <Link href="/metrics" className="px-3 py-2 border-l border-line text-ok">
+            <Link href="/metrics" className="min-h-[44px] px-3 flex items-center border-l border-line text-ok">
               {t("Telemetry", "Telemetri")}
             </Link>
           </div>
@@ -857,14 +863,13 @@ export default function ZeroTraceBlueprintHomePage() {
 
               {/* Clear Primary & Secondary CTAs tailored to ZeroTrace */}
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
-                <Link href="/console" className="btn btn-primary w-full sm:w-auto justify-center !px-6 !py-3.5 !text-xs">
-                  <Fingerprint size={15} />
+                <Link href="/console" className="btn btn-primary min-h-[44px] w-full sm:w-auto justify-center !px-6 !py-3.5 !text-xs">
+                  <Fingerprint size={15} aria-hidden="true" />
                   {t("Start My Private Self-Audit", "Mulai Audit Identitas Saya")}
-                  <ArrowRight size={14} />
+                  <ArrowRight size={14} aria-hidden="true" />
                 </Link>
-                <a href="#attack-graph" className="btn w-full sm:w-auto justify-center !px-5 !py-3.5 !text-xs">
-                  {t("Explore Attack-Path Graph", "Lihat Graf Serangan")}
-                  <ArrowDown size={13} />
+                <a href="#attack-graph" className="btn min-h-[44px] w-full sm:w-auto justify-center !px-5 !py-3.5 !text-xs">
+                  {t("Inspect Attack-Path Graph", "Inspeksi Graf Serangan")}
                 </a>
               </div>
 
@@ -902,11 +907,22 @@ export default function ZeroTraceBlueprintHomePage() {
 
               {/* Live Cycling Enclave Stream Box */}
               <div className="w-full lg:ml-auto lg:max-w-[400px] border border-line-2 bg-panel bp-cross">
-                <div className="px-4 py-2.5 border-b border-line flex items-center justify-between mono text-[10px] uppercase tracking-widest">
-                  <span className="text-muted">T3N ENCLAVE EXECUTION STREAM</span>
-                  <span className="inline-flex items-center gap-1.5 text-ok">
-                    <span className="h-1.5 w-1.5 bg-ok zt-pulse-node" /> CONTRACT #1265
-                  </span>
+                <div className="px-4 py-2 border-b border-line flex items-center justify-between gap-2 mono text-[10px] uppercase tracking-widest">
+                  <span className="text-muted">T3N ENCLAVE STREAM · #1265</span>
+                  <button
+                    type="button"
+                    onClick={() => setMotionPaused((p) => !p)}
+                    aria-pressed={motionPaused}
+                    aria-label={
+                      motionPaused
+                        ? t("Resume live enclave motion", "Lanjutkan animasi enclave")
+                        : t("Pause live enclave motion", "Jeda animasi enclave")
+                    }
+                    className="inline-flex items-center gap-1 px-2 py-1 border border-line-2 text-ok hover:border-ok transition-colors"
+                  >
+                    {motionPaused ? <Play size={11} aria-hidden="true" /> : <Pause size={11} aria-hidden="true" />}
+                    <span>{motionPaused ? t("Resume", "Lanjut") : t("Pause", "Jeda")}</span>
+                  </button>
                 </div>
 
                 <div className="p-4 space-y-2 mono text-[11px]">
@@ -937,12 +953,11 @@ export default function ZeroTraceBlueprintHomePage() {
 
                 <Link
                   href="/console"
-                  className="w-full px-4 py-2.5 bg-ok text-black mono text-[11px] font-bold tracking-[0.12em] uppercase flex items-center justify-between hover:bg-[#d7ff78] transition-colors"
+                  className="w-full min-h-[44px] px-4 py-2.5 bg-ok text-black mono text-[11px] font-bold tracking-[0.12em] uppercase flex items-center justify-center hover:bg-[#d7ff78] transition-colors"
                 >
                   <span>
                     {t("OPEN SELF-OSINT SCANNER CONSOLE", "BUKA KONSOL PEMINDAI SELF-OSINT")}
                   </span>
-                  <ArrowRight size={14} strokeWidth={2.5} />
                 </Link>
               </div>
             </div>
@@ -1039,7 +1054,7 @@ export default function ZeroTraceBlueprintHomePage() {
                 href="/metrics"
                 className="mono text-[10.5px] text-ok hover:underline uppercase tracking-wider mt-4 inline-flex items-center gap-1"
               >
-                {t("Open /metrics", "Buka /metrics")} <ArrowRight size={11} />
+                {t("Open /metrics", "Buka /metrics")}
               </Link>
             </div>
 
@@ -1150,9 +1165,14 @@ export default function ZeroTraceBlueprintHomePage() {
               </div>
             </div>
 
-            {/* Interactive Clickable 4-Node Enclave Diagram */}
+            {/* Interactive Clickable 4-Node Enclave Diagram (Keyboard accessible, R-32/R-39) */}
             <div className="lg:col-span-5 min-w-0 p-5 sm:p-8 flex flex-col items-center justify-center bg-panel/60">
-              <svg viewBox="0 0 280 220" className="w-full max-w-[280px] h-auto" aria-hidden="true">
+              <svg
+                viewBox="0 0 280 220"
+                className="w-full max-w-[280px] h-auto"
+                role="group"
+                aria-label="4-stage confidential enclave pipeline selector"
+              >
                 <line x1="114" y1="62" x2="166" y2="62" stroke="#c5ff4a" strokeWidth="2" className="zt-dash-flow" />
                 <line x1="196" y1="90" x2="84" y2="128" stroke="#c5ff4a" strokeWidth="1.6" className="zt-dash-flow" />
                 <line x1="114" y1="156" x2="166" y2="156" stroke="#c5ff4a" strokeWidth="2" className="zt-dash-flow" />
@@ -1167,7 +1187,17 @@ export default function ZeroTraceBlueprintHomePage() {
                   return (
                     <g
                       key={q.label}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={active}
+                      aria-label={`Select pipeline stage ${q.label}`}
                       onClick={() => setActiveStage(q.idx)}
+                      onKeyDown={(ev) => {
+                        if (ev.key === "Enter" || ev.key === " ") {
+                          ev.preventDefault();
+                          setActiveStage(q.idx);
+                        }
+                      }}
                       className="cursor-pointer"
                     >
                       <rect
@@ -1183,7 +1213,7 @@ export default function ZeroTraceBlueprintHomePage() {
                         x={q.x + 34}
                         y={q.y + 32}
                         textAnchor="middle"
-                        fill={active ? "#000000" : "#939c8b"}
+                        fill={active ? "#000000" : "#9ea895"}
                         fontSize="10"
                         fontWeight="700"
                         fontFamily="monospace"
@@ -1206,7 +1236,7 @@ export default function ZeroTraceBlueprintHomePage() {
           <div id="redactor" className="border-t border-line bg-panel p-6 sm:p-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles size={14} className="text-ok" />
+                <ShieldCheck size={15} className="text-ok" aria-hidden="true" />
                 <span className="mono text-xs font-bold uppercase tracking-wider text-text">
                   {t(
                     "Live Enclave PII Redactor Simulator: Try Typing Any NIK, Phone, Email or API Key",
@@ -1223,7 +1253,7 @@ export default function ZeroTraceBlueprintHomePage() {
                       setSandboxSubject(p.subject);
                       setSandboxInput(p.sample);
                     }}
-                    className="mono text-[10.5px] px-2.5 py-1 border border-line-2 bg-bg text-muted hover:border-ok hover:text-ok cursor-pointer transition-colors"
+                    className="min-h-[44px] sm:min-h-[32px] mono text-[10.5px] px-3 py-1.5 border border-line-2 bg-bg text-muted hover:border-ok hover:text-ok cursor-pointer transition-colors"
                   >
                     {lang === "id" ? p.labelId : p.labelEn}
                   </button>
@@ -1234,10 +1264,11 @@ export default function ZeroTraceBlueprintHomePage() {
             <div className="grid lg:grid-cols-12 gap-4">
               <div className="lg:col-span-5 min-w-0 space-y-2.5">
                 <div>
-                  <label className="label block mb-1">
+                  <label htmlFor="zt-sandbox-subject" className="label block mb-1">
                     {t("Your Verified Name (Replaced Before Reaching AI)", "Nama Terverifikasi (Disamarkan Sebelum Masuk AI)")}
                   </label>
                   <input
+                    id="zt-sandbox-subject"
                     type="text"
                     value={sandboxSubject}
                     onChange={(e) => setSandboxSubject(e.target.value)}
@@ -1245,13 +1276,14 @@ export default function ZeroTraceBlueprintHomePage() {
                   />
                 </div>
                 <div>
-                  <label className="label block mb-1">
+                  <label htmlFor="zt-sandbox-snippet" className="label block mb-1">
                     {t(
                       "Raw Leaked Document / Commit Snippet Found on the Web",
                       "Cuplikan Dokumen / Commit Bocor yang Ditemukan di Internet"
                     )}
                   </label>
                   <textarea
+                    id="zt-sandbox-snippet"
                     rows={3}
                     value={sandboxInput}
                     onChange={(e) => setSandboxInput(e.target.value)}
@@ -1446,68 +1478,71 @@ export default function ZeroTraceBlueprintHomePage() {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                num: "OUTPUT 01",
-                titleEn: "EXPOSURE SCORE & TEE RECEIPT",
-                titleId: "SKOR EKSPOSUR & BUKTI TEE",
-                descEn:
-                  "0 to 100 risk breakdown across 4 vectors backed by a verifiable T3N ledger seq_no and 32-byte SHA-256 Merkle claims digest.",
-                descId:
-                  "Skor risiko 0 sampai 100 dari 4 vektor lengkap dengan nomor urut ledger T3N dan hash bukti Merkle SHA-256.",
-              },
-              {
-                num: "OUTPUT 02",
-                titleEn: "DOXXING ATTACK-PATH GRAPH",
-                titleId: "GRAF JALUR SERANGAN DOXXING",
-                descEn:
-                  "Interactive node graph revealing how attackers link an anonymous handle to commit emails, breaches, and public PDFs.",
-                descId:
-                  "Visualisasi graf interaktif yang memperlihatkan bagaimana akun anonim bisa terhubung ke email commit, breach, & PDF.",
-              },
-              {
-                num: "OUTPUT 03",
-                titleEn: "GDPR & UU PDP TAKEDOWN KIT",
-                titleId: "GENERATOR SURAT UU PDP & GDPR",
-                descEn:
-                  "Auto-fills legal data-erasure notices with leaking file URLs plus direct Google Remove Personal Information links.",
-                descId:
-                  "Otomatis menyusun surat penghapusan data resmi berisi URL pembocor + panduan hapus link dari Google.",
-              },
-              {
-                num: "OUTPUT 04",
-                titleEn: "WATCHDOG & 0%-PII SHARE CARD",
-                titleId: "WATCHDOG & KARTU SHARE 0%-PII",
-                descEn:
-                  "Encrypted continuous monitoring in tenant.maps plus a 0%-PII Defense Grade PNG card ready to share on X & Telegram.",
-                descId:
-                  "Pemantauan terenkripsi di tenant.maps serta kartu PNG skor keamanan 0%-PII siap bagikan ke X & Telegram.",
-              },
-            ].map((feat, idx) => (
-              <div
-                key={feat.num}
-                className={`zt-card p-6 flex flex-col justify-between min-h-[245px] ${
-                  idx < 3 ? "lg:border-r" : ""
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <ConstellationIcon />
-                  <span className="mono text-[10px] text-ok tracking-widest">{feat.num}</span>
+          {/* Tiered Output Hierarchy (2 flagship outputs + 2 supporting defense rows, R-14) */}
+          <div className="grid lg:grid-cols-12">
+            <div className="lg:col-span-7 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-line bg-panel/50 flex flex-col justify-between gap-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 mono text-[10.5px] text-ok tracking-widest uppercase">
+                    <Fingerprint size={14} aria-hidden="true" /> OUTPUT 01 · PRIMARY ATTESTATION
+                  </span>
+                  <span className="mono text-[10px] text-dim">CCF MERKLE PROOF</span>
                 </div>
-
-                <div className="my-5 space-y-2">
-                  <h3 className="display-arch text-xl text-white">
-                    {lang === "id" ? feat.titleId : feat.titleEn}
-                  </h3>
-                  <p className="mono text-[11px] text-muted leading-relaxed">
-                    {lang === "id" ? feat.descId : feat.descEn}
-                  </p>
-                </div>
-
-                <span className="mono text-xs text-ok/70">+</span>
+                <h3 className="display-arch text-2xl sm:text-3xl text-white">
+                  {t("EXPOSURE SCORE & T3N ENCLAVE RECEIPT", "SKOR EKSPOSUR & BUKTI ENCLAVE T3N")}
+                </h3>
+                <p className="text-sm text-muted leading-relaxed max-w-xl">
+                  {t(
+                    "0 to 100 risk breakdown across 4 live OSINT vectors, backed by a verifiable Terminal 3 ledger seq_no and 32-byte SHA-256 Merkle claims digest anchored via kv_store::set_claims_digest.",
+                    "Skor risiko 0 sampai 100 dari 4 vektor OSINT nyata, dilengkapi nomor urut ledger Terminal 3 dan bukti digest Merkle SHA-256 32-byte."
+                  )}
+                </p>
               </div>
-            ))}
+              <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3 mono text-[11px]">
+                <span className="text-ok">OUTPUT 02 · DOXXING ATTACK-PATH GRAPH</span>
+                <span className="text-muted">
+                  {t("Multi-hop handle -> commit -> breach -> PDF correlation", "Korelasi lintas handle -> commit -> breach -> PDF")}
+                </span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 divide-y divide-line">
+              <div className="p-6 space-y-2 hover:bg-panel-2/60 transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 mono text-[10px] text-ok tracking-widest uppercase">
+                    <FileWarning size={13} aria-hidden="true" /> OUTPUT 03
+                  </span>
+                  <span className="mono text-[10px] text-dim">GDPR ART. 17 · UU PDP</span>
+                </div>
+                <h3 className="display-arch text-lg text-white">
+                  {t("1-CLICK LEGAL TAKEDOWN KIT", "GENERATOR SURAT TAKEDOWN")}
+                </h3>
+                <p className="text-xs text-muted leading-relaxed">
+                  {t(
+                    "Auto-fills formal data-erasure notices with leaking file URLs plus direct Google Search personal-info removal links.",
+                    "Otomatis menyusun surat penghapusan data resmi berisi URL pembocor plus tautan hapus link dari Google."
+                  )}
+                </p>
+              </div>
+
+              <div className="p-6 space-y-2 hover:bg-panel-2/60 transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 mono text-[10px] text-ok tracking-widest uppercase">
+                    <Lock size={13} aria-hidden="true" /> OUTPUT 04
+                  </span>
+                  <span className="mono text-[10px] text-dim">TENANT.MAPS · 0% PII</span>
+                </div>
+                <h3 className="display-arch text-lg text-white">
+                  {t("ENCRYPTED WATCHDOG & 0%-PII CARD", "WATCHDOG TERENKRIPSI & KARTU 0%-PII")}
+                </h3>
+                <p className="text-xs text-muted leading-relaxed">
+                  {t(
+                    "Saves private monitoring inside z:<tid>:zerotrace_watchdog with optional Telegram alerts and a shareable 1200x630 PNG proof card.",
+                    "Menyimpan pemantauan di z:<tid>:zerotrace_watchdog dengan notifikasi Telegram opsional dan kartu PNG 1200x630 siap bagikan."
+                  )}
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1676,12 +1711,11 @@ export default function ZeroTraceBlueprintHomePage() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Link href="/console" className="btn btn-primary !px-7 !py-3.5 !text-xs">
-                <Radar size={15} />
+              <Link href="/console" className="btn btn-primary min-h-[44px] !px-7 !py-3.5 !text-xs">
+                <Radar size={15} aria-hidden="true" />
                 {t("Scan My Digital Footprint", "Mulai Cek Jejak Digital Saya")}
-                <ArrowRight size={15} />
               </Link>
-              <Link href="/metrics" className="btn !px-6 !py-3.5 !text-xs">
+              <Link href="/metrics" className="btn min-h-[44px] !px-6 !py-3.5 !text-xs">
                 {t("Live T3 Enclave Telemetry", "Telemetri Live Enclave T3")}
               </Link>
             </div>

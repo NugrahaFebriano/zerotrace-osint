@@ -8,18 +8,18 @@ import { SEV_STYLE } from "./FindingCard";
 
 const GOOGLE_LINKS = [
   {
-    en: "Google — Remove personal info from Search",
-    id: "Google — Hapus info pribadi dari Penelusuran",
+    en: "Google: Remove personal info from Search",
+    id: "Google: Hapus info pribadi dari Penelusuran",
     href: "https://support.google.com/websearch/troubleshooter/9685456",
   },
   {
-    en: "Google — Results about you (monitor & request removal)",
-    id: "Google — Results about you (pantau & minta hapus)",
+    en: "Google: Results about you (monitor & request removal)",
+    id: "Google: Results about you (pantau & minta hapus)",
     href: "https://myactivity.google.com/results-about-you",
   },
   {
-    en: "Google — Remove outdated content (after host deletes file)",
-    id: "Google — Hapus konten usang (setelah situs menghapus file)",
+    en: "Google: Remove outdated content (after host deletes file)",
+    id: "Google: Hapus konten usang (setelah situs menghapus file)",
     href: "https://search.google.com/search-console/remove-outdated-content",
   },
 ];
@@ -36,7 +36,7 @@ function buildLetter(params: {
   if (params.lang === "en") {
     return `Subject: Data Subject Erasure Request (GDPR Art. 17 / Indonesian PDP Law No. 27 of 2022)
 
-To: Data Protection Officer / Site Administrator — ${params.domain}
+To: Data Protection Officer / Site Administrator (${params.domain})
 Date: ${today}
 
 I, ${params.name || "[Full Name]"}, am the data subject of personal data published at the following URL(s) under your control:
@@ -57,7 +57,7 @@ ${params.name || "[Full Name]"}`;
   }
   return `Perihal: Permohonan Penghapusan Data Pribadi (UU No. 27 Tahun 2022 tentang PDP / GDPR Pasal 17)
 
-Kepada Yth. Pejabat Pelindungan Data Pribadi / Administrator Situs — ${params.domain}
+Kepada Yth. Pejabat Pelindungan Data Pribadi / Administrator Situs (${params.domain})
 Tanggal: ${today}
 
 Saya yang bertanda tangan di bawah ini, ${params.name || "[Nama Lengkap]"}, adalah subjek data pribadi yang dipublikasikan pada tautan berikut di bawah kendali Bapak/Ibu:
@@ -289,8 +289,8 @@ export function RemediationKit({
             />
             <p className="mono text-[10.5px] text-dim mt-2">
               {t(
-                "Assembled locally in your browser — raw name & email are never persisted on ZeroTrace servers.",
-                "Surat dirakit di browser Anda — nama & email tidak disimpan di server ZeroTrace."
+                "Assembled locally in your browser: raw name & email are never persisted on ZeroTrace servers.",
+                "Surat dirakit di browser Anda: nama & email tidak disimpan di server ZeroTrace."
               )}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">

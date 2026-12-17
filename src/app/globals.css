@@ -7,8 +7,8 @@
   --line: #191e16;
   --line-2: #283022;
   --text: #f4f6f0;
-  --muted: #939c8b;
-  --dim: #5d6656;
+  --muted: #9ea895;
+  --dim: #84907a;
   --ok: #c5ff4a;
   --ok-dim: #2a380d;
   --warn: #f5a623;
@@ -53,6 +53,27 @@ body {
 ::selection {
   background: #c5ff4a;
   color: #000000;
+}
+
+/* Global accessible focus ring & native pointer affordances (R-32, R-39) */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+:where(a[href], button, input, textarea, select, [role="button"], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ok);
+  outline-offset: 2px;
 }
 
 .display-arch {
@@ -322,7 +343,7 @@ body {
 }
 
 .zt-pulse-node {
-  animation: ztPulseNode 2.2s ease-in-out infinite;
+  animation: ztPulseNode 3.2s ease-in-out infinite;
 }
 
 @keyframes ztDashFlow {
@@ -336,7 +357,7 @@ body {
 
 .zt-dash-flow {
   stroke-dasharray: 10 14;
-  animation: ztDashFlow 3.4s linear infinite;
+  animation: ztDashFlow 4.2s linear infinite;
 }
 
 @keyframes ztCellWave {
@@ -345,27 +366,27 @@ body {
     opacity: 0.96;
   }
   50% {
-    opacity: 0.58;
+    opacity: 0.78;
   }
 }
 
 .zt-cell-wave {
-  animation: ztCellWave 3.6s ease-in-out infinite;
+  animation: ztCellWave 5.2s ease-in-out infinite;
 }
 
 @keyframes ztRadarPing {
   0% {
-    transform: scale(0.85);
-    opacity: 0.85;
+    transform: scale(0.9);
+    opacity: 0.65;
   }
   100% {
-    transform: scale(2.35);
+    transform: scale(2.05);
     opacity: 0;
   }
 }
 
 .zt-radar-ping {
-  animation: ztRadarPing 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: ztRadarPing 3.8s cubic-bezier(0, 0, 0.2, 1) infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -376,10 +397,10 @@ body {
     opacity: 0;
   }
   30% {
-    opacity: 0.55;
+    opacity: 0.35;
   }
   70% {
-    opacity: 0.55;
+    opacity: 0.35;
   }
   100% {
     transform: translateY(380%);
@@ -388,7 +409,18 @@ body {
 }
 
 .zt-vertical-beam {
-  animation: ztVerticalBeam 4.4s ease-in-out infinite;
+  animation: ztVerticalBeam 5.6s ease-in-out infinite;
+}
+
+/* User-controlled motion pause for >5s continuous animations (R-39) */
+.zt-motion-paused .zt-spin-slow,
+.zt-motion-paused .zt-dash-flow,
+.zt-motion-paused .zt-cell-wave,
+.zt-motion-paused .zt-radar-ping,
+.zt-motion-paused .zt-vertical-beam,
+.zt-motion-paused .zt-pulse-node,
+.zt-motion-paused .marquee-track {
+  animation-play-state: paused !important;
 }
 
 /* Scroll Reveal Hook Classes */
@@ -416,7 +448,9 @@ body {
   .zt-cell-wave,
   .zt-radar-ping,
   .zt-vertical-beam,
-  .marquee-track {
-    animation: none;
+  .zt-pulse-node,
+  .marquee-track,
+  .scanbar::after {
+    animation: none !important;
   }
 }

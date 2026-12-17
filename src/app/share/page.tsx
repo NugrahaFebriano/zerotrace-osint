@@ -35,7 +35,7 @@ export async function generateMetadata({
     chain,
   }).toString();
 
-  const title = `ZeroTrace Defense Grade ${grade} (Exposure ${score}/100) — @terminal3io TEE`;
+  const title = `ZeroTrace Defense Grade ${grade} (Exposure ${score}/100) | @terminal3io TEE`;
   const description = `Audited privately inside Terminal 3 Confidential WASM TEE: ${findings} public vectors checked, ${scrubbed} sensitive PII tokens scrubbed in enclave (0% raw data exposed).`;
 
   return {

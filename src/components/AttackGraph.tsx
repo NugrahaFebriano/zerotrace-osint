@@ -172,8 +172,18 @@ export function AttackGraph({
             return (
               <g
                 key={n.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
+                aria-label={`${n.label} (${n.risk_level} risk, LLM token ${n.llm_label})`}
                 opacity={dim ? 0.22 : 1}
                 onClick={() => setActive(active === n.id ? null : n.id)}
+                onKeyDown={(ev) => {
+                  if (ev.key === "Enter" || ev.key === " ") {
+                    ev.preventDefault();
+                    setActive(active === n.id ? null : n.id);
+                  }
+                }}
                 className="cursor-pointer transition-opacity duration-200"
               >
                 {isSelected && (

@@ -100,8 +100,8 @@ export default function ZeroTraceConsolePage() {
     if (typeof window === "undefined" || !window.ethereum) {
       setWalletNotice(
         t(
-          "Info: MetaMask extension is optional — ZeroTrace has already generated and activated a unique T3 Enclave DID in your browser (see the green Active DID badge top-right).",
-          "Info: Ekstensi MetaMask tidak diperlukan — ZeroTrace sudah otomatis membuat & mengaktifkan T3 Enclave DID unik di browser Anda (lihat chip DID hijau di pojok kanan atas)."
+          "Info: MetaMask extension is optional. ZeroTrace has already generated and activated a unique T3 Enclave DID in your browser (see the green Active DID badge top-right).",
+          "Info: Ekstensi MetaMask tidak diperlukan. ZeroTrace sudah otomatis membuat & mengaktifkan T3 Enclave DID unik di browser Anda (lihat chip DID hijau di pojok kanan atas)."
         )
       );
       return;
@@ -752,7 +752,7 @@ export default function ZeroTraceConsolePage() {
                     <span>{ownershipMsg}</span>
                     {sandboxOtpHint && (
                       <span className="text-warn">
-                        [Dev Sandbox OTP Preview: <strong>{sandboxOtpHint}</strong> —{" "}
+                        [Dev Sandbox OTP Preview: <strong>{sandboxOtpHint}</strong>:{" "}
                         {t(
                           "set GMAIL_USER + GMAIL_APP_PASSWORD for live inbox delivery",
                           "isi GMAIL_USER + GMAIL_APP_PASSWORD untuk kirim ke inbox email asli"

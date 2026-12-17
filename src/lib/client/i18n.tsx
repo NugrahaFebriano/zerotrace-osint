@@ -69,8 +69,9 @@ export function LangSwitcher() {
         <button
           key={code}
           type="button"
+          aria-pressed={lang === code}
           onClick={() => setLang(code)}
-          className={`px-2 py-1.5 font-semibold uppercase cursor-pointer transition-colors ${
+          className={`min-h-[44px] min-w-[40px] sm:min-h-[30px] sm:min-w-[34px] px-2.5 py-1.5 font-semibold uppercase cursor-pointer transition-colors ${
             lang === code
               ? "bg-ok text-black"
               : "text-muted hover:text-text"

@@ -77,7 +77,7 @@ export function WatchdogAndShare({
     return `${origin}/share?${queryParams}`;
   };
 
-  const shareText = `My digital footprint scored ${evaluation.exposure_score}/100 (Defense Grade ${evaluation.security_grade}) on ZeroTrace — ${evaluation.findings.length} public vectors audited & ${totalScrubbed} PII tokens scrubbed inside @terminal3io Confidential WASM TEE (0% raw data exposed). Audit yours:`;
+  const shareText = `My digital footprint scored ${evaluation.exposure_score}/100 (Defense Grade ${evaluation.security_grade}) on ZeroTrace: ${evaluation.findings.length} public vectors audited & ${totalScrubbed} PII tokens scrubbed inside @terminal3io Confidential WASM TEE (0% raw data exposed). Audit yours:`;
 
   const recordShareEvent = () => {
     fetch("/api/metrics", { method: "POST" }).catch(() => {});
