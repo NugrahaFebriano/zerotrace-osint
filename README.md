@@ -157,10 +157,3 @@ npm run dev
 
 Open `http://localhost:3000` (Landing), `http://localhost:3000/console` (Scanner), and `http://localhost:3000/metrics` (Judge Telemetry).
 
----
-
-## Deploying to Vercel
-
-1. Push this repository to GitHub (`.env.local`, `AGENTS.md`, `.agents/`, and Rust `target/` caches are excluded via `.gitignore`).
-2. Import the repository into Vercel and add the environment variables above under **Settings -> Environment Variables** (set `NEXT_PUBLIC_APP_URL` to your live domain).
-3. `next.config.ts` already configures `outputFileTracingIncludes` to bundle `contracts/zerotrace-enclave/artifacts/*.wasm` inside serverless API functions.
