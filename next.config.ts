@@ -7,7 +7,10 @@ const nextConfig: NextConfig = {
     "@bytecodealliance/preview2-shim",
   ],
   outputFileTracingIncludes: {
-    "/api/**": ["./contracts/zerotrace-enclave/artifacts/*.wasm"],
+    "/api/**": [
+      "./contracts/zerotrace-enclave/artifacts/*.wasm",
+      "./node_modules/@terminal3/t3n-sdk/dist/wasm/**/*",
+    ],
   },
   turbopack: {
     rules: {
