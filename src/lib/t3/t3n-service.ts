@@ -58,6 +58,12 @@ interface LiveT3Context {
 }
 
 let cachedContextPromise: Promise<LiveT3Context | null> | null = null;
+let lastLiveT3Error: string | null = null;
+
+function sanitizeErrorMsg(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  return raw.replace(/(0x)?[0-9a-fA-F]{64}/g, "[REDACTED_KEY]").slice(0, 260);
+}
 
 let cachedWinUserKeyChecked = false;
 
@@ -108,7 +114,10 @@ async function invokeEnclave<T = unknown>(
 }
 
 export async function getLiveT3Context(): Promise<LiveT3Context | null> {
-  if (!hasConfiguredT3ApiKey()) return null;
+  if (!hasConfiguredT3ApiKey()) {
+    lastLiveT3Error = "T3N_API_KEY_NOT_SET_OR_INVALID_FORMAT";
+    return null;
+  }
   if (cachedContextPromise) return cachedContextPromise;
 
   cachedContextPromise = (async () => {
@@ -148,55 +157,61 @@ export async function getLiveT3Context(): Promise<LiveT3Context | null> {
         tenantDid,
       });
 
-      // Ensure tenant claimed
-      try {
-        await tenant.tenant.me();
-      } catch {
-        try {
-          await tenant.tenant.claim();
-        } catch {
-          // ignore if already admitted
-        }
-      }
-
-      // Check if contract is already registered; auto-register compiled WASM if missing
+      // Fast check: if contract is already live on T3N, skip slow claim/list/register on serverless cold starts
       let contractId = 1;
       const canonicalName = canonicalTenantName(tenantDid, contractTail);
-      const existingList = await tenant.contracts.list().catch(() => [] as string[]);
-      const wasmInfo = inspectCompiledWasmArtifact();
+      const alreadyRegisteredVersion = await getContractVersion(baseUrl, canonicalName).catch(
+        () => null
+      );
 
-      if (!existingList.includes(canonicalName) && wasmInfo.exists) {
-        const wasmBytes = fs.readFileSync(wasmInfo.path);
-        const reg = await tenant.contracts.register({
-          tail: contractTail,
-          version: contractVersion,
-          wasm: new Uint8Array(wasmBytes),
-          source_hash: wasmInfo.sha256,
-        });
-        contractId = reg.contract_id;
-
-        const acl = {
-          writers: { only: [contractId] },
-          readers: { only: [contractId] },
-        };
-        for (const mapTail of [
-          "zerotrace_grants",
-          "zerotrace_challenges",
-          "zerotrace_watchdog",
-          "zerotrace_metrics",
-        ]) {
+      if (!alreadyRegisteredVersion) {
+        try {
+          await tenant.tenant.me();
+        } catch {
           try {
-            await tenant.maps.create({
-              tail: mapTail,
-              visibility: "private",
-              ...acl,
-            });
+            await tenant.tenant.claim();
           } catch {
-            await tenant.maps.update(mapTail, acl).catch(() => {});
+            // ignore if already admitted
+          }
+        }
+
+        const existingList = await tenant.contracts.list().catch(() => [] as string[]);
+        const wasmInfo = inspectCompiledWasmArtifact();
+
+        if (!existingList.includes(canonicalName) && wasmInfo.exists) {
+          const wasmBytes = fs.readFileSync(/*turbopackIgnore: true*/ wasmInfo.path);
+          const reg = await tenant.contracts.register({
+            tail: contractTail,
+            version: contractVersion,
+            wasm: new Uint8Array(wasmBytes),
+            source_hash: wasmInfo.sha256,
+          });
+          contractId = reg.contract_id;
+
+          const acl = {
+            writers: { only: [contractId] },
+            readers: { only: [contractId] },
+          };
+          for (const mapTail of [
+            "zerotrace_grants",
+            "zerotrace_challenges",
+            "zerotrace_watchdog",
+            "zerotrace_metrics",
+          ]) {
+            try {
+              await tenant.maps.create({
+                tail: mapTail,
+                visibility: "private",
+                ...acl,
+              });
+            } catch {
+              await tenant.maps.update(mapTail, acl).catch(() => {});
+            }
           }
         }
       }
 
+      lastLiveT3Error = null;
       return {
         t3n,
         tenant,
@@ -204,13 +219,14 @@ export async function getLiveT3Context(): Promise<LiveT3Context | null> {
         tenantHex,
         contractTail,
         contractName: canonicalName,
-        contractVersion,
+        contractVersion: alreadyRegisteredVersion || contractVersion,
         contractId,
         environment: env,
         baseUrl,
       };
     } catch (err) {
-      console.error("[ZeroTrace T3N Live Connection Error]:", err);
+      lastLiveT3Error = sanitizeErrorMsg(err);
+      console.error("[ZeroTrace T3N Live Connection Error]:", lastLiveT3Error);
       cachedContextPromise = null;
       return null;
     }
@@ -664,8 +680,29 @@ export async function enclaveGetPublicMetrics(): Promise<PublicMetricsResponse> 
           last_updated_secs: decoded.metrics.last_updated_secs || local.last_updated_secs,
         },
       };
-    } catch {
-      // fall through to local counters + live credit telemetry
+    } catch (err) {
+      const invokeErr = sanitizeErrorMsg(err);
+      return {
+        live_t3n_connected: true,
+        environment: ctx.environment,
+        tenant_did: ctx.tenantDid,
+        contract_canonical_name: ctx.contractName,
+        wasm_binary_sha256: wasmInfo.sha256,
+        wasm_binary_size_bytes: wasmInfo.sizeBytes,
+        t3_credit_telemetry: creditTelemetry,
+        metrics: {
+          unique_dids_audited: local.unique_did_commitments.length,
+          total_wasm_executions: local.total_wasm_executions,
+          total_exposures_detected: local.total_exposures_detected,
+          total_pii_tokens_scrubbed: local.total_pii_tokens_scrubbed,
+          active_encrypted_watchdogs: activeWatchdogsLocal,
+          anti_doxxing_blocks: local.anti_doxxing_blocks,
+          social_shares_generated: local.social_shares_generated,
+          last_execution_seq_no: local.seq_no,
+          last_updated_secs: local.last_updated_secs,
+        },
+        ...(invokeErr ? { t3n_diagnostic: invokeErr } : {}),
+      } as PublicMetricsResponse;
     }
   }
 
@@ -691,7 +728,8 @@ export async function enclaveGetPublicMetrics(): Promise<PublicMetricsResponse> 
       last_execution_seq_no: local.seq_no,
       last_updated_secs: local.last_updated_secs,
     },
-  };
+    ...(lastLiveT3Error ? { t3n_diagnostic: lastLiveT3Error } : {}),
+  } as PublicMetricsResponse;
 }
 
 function getFallbackTenantDid(): string {
