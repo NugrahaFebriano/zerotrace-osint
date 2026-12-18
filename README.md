@@ -157,3 +157,17 @@ npm run dev
 
 Open `http://localhost:3000` (Landing), `http://localhost:3000/console` (Scanner), and `http://localhost:3000/metrics` (Judge Telemetry).
 
+---
+
+## Security Roadmap: Closing Throwaway-Email Threat Models
+
+ZeroTrace currently enforces four layered Anti-Doxxing controls on Deep Full-Name Dorking:
+1. **Disposable / Temp-Mail Blocker** (`403 ANTI_DOXXING_DISPOSABLE_EMAIL`)
+2. **Name-to-Email Affinity Gate** (`403 ANTI_DOXXING_NAME_MISMATCH`)
+3. **1 Verified Subject Lock per `did:t3n`** (`403 ANTI_DOXXING_SUBJECT_LOCKED`)
+4. **Hashed-IP Hourly OTP Rate Limit** (`429 ANTI_DOXXING_RATE_LIMITED`) + **WASM Enclave PII Masking** (raw NIK/phone/secrets are never returned unmasked).
+
+**Next Production Milestone: Upgrade to Terminal 3 Verifiable Identity & zkTLS Proof**
+Because free email providers do not verify government identity at signup, an adversary could still create a brand-new Gmail containing another person's name. In our next production phase, ZeroTrace will integrate **Terminal 3 Decentralized Verifiable Credentials & zkTLS Identity Proofs** directly inside `zerotrace-enclave.wasm` so the subject's legal name is derived cryptographically from a verified credential (never manually typed by the user) while preserving 0%-PII zero-exposure guarantees.
+
+

@@ -76,6 +76,69 @@ function verifyNameEmailAffinity(fullName: string, email: string): boolean {
   return false;
 }
 
+const DISPOSABLE_MAIL_DOMAINS = new Set([
+  "yopmail.com",
+  "yopmail.fr",
+  "yopmail.net",
+  "mailinator.com",
+  "guerrillamail.com",
+  "guerrillamail.org",
+  "guerrillamail.net",
+  "guerrillamailblock.com",
+  "sharklasers.com",
+  "grr.la",
+  "10minutemail.com",
+  "10minutemail.net",
+  "tempmail.com",
+  "temp-mail.org",
+  "temp-mail.io",
+  "trashmail.com",
+  "trashmail.me",
+  "getnada.com",
+  "dispostable.com",
+  "mohmal.com",
+  "maildrop.cc",
+  "burnermail.io",
+  "fakeinbox.com",
+  "throwawaymail.com",
+  "mintemail.com",
+  "emailondeck.com",
+  "harakirimail.com",
+  "mailnesia.com",
+  "mailcatch.com",
+  "tempinbox.com",
+  "mytemp.email",
+  "inboxbear.com",
+  "moakt.com",
+]);
+
+function isDisposableEmailDomain(email: string): boolean {
+  const domain = (email.trim().toLowerCase().split("@")[1] || "").trim();
+  if (!domain) return true;
+  if (DISPOSABLE_MAIL_DOMAINS.has(domain)) return true;
+  return Array.from(DISPOSABLE_MAIL_DOMAINS).some((d) => domain.endsWith(`.${d}`));
+}
+
+/** Per-IP sliding window rate limiter storing ONLY SHA-256 IP hashes (0% raw IP stored). */
+const OTP_RATE_WINDOW_MS = 60 * 60 * 1000;
+const OTP_RATE_MAX_PER_HOUR = 4;
+const otpRateBuckets = new Map<string, number[]>();
+
+function checkOtpRateLimit(req: Request, callerDid: string): boolean {
+  const forwarded = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || callerDid;
+  const clientIp = forwarded.split(",")[0].trim();
+  const key = crypto.createHash("sha256").update(`zt-otp-rl::${clientIp}`).digest("hex");
+  const now = Date.now();
+  const recent = (otpRateBuckets.get(key) || []).filter((ts) => now - ts < OTP_RATE_WINDOW_MS);
+  if (recent.length >= OTP_RATE_MAX_PER_HOUR) {
+    otpRateBuckets.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  otpRateBuckets.set(key, recent);
+  return true;
+}
+
 function buildOtpEmailContent(otpCode: string, callerDid: string) {
   const subject = `ZeroTrace Self-Ownership Verification Code: ${otpCode}`;
   const text =
@@ -116,6 +179,18 @@ export async function POST(req: Request) {
       );
     }
 
+    // Anti-Doxxing Gate #0: Block Disposable / Throwaway Temp-Mail Domains
+    if (isDisposableEmailDomain(body.email)) {
+      return NextResponse.json(
+        {
+          code: "ANTI_DOXXING_DISPOSABLE_EMAIL",
+          error:
+            "ANTI_DOXXING_DISPOSABLE_EMAIL: Disposable or temporary email domains cannot be used to unlock Deep Full-Name Dorking.",
+        },
+        { status: 403 }
+      );
+    }
+
     // Anti-Doxxing Gate #1: Name-to-Email Affinity Check
     if (!verifyNameEmailAffinity(body.fullName, body.email)) {
       return NextResponse.json(
@@ -139,6 +214,18 @@ export async function POST(req: Request) {
             "ANTI_DOXXING_SUBJECT_LOCKED: This T3 DID is already bound to another verified identity. Multi-target full-name dorking is blocked.",
         },
         { status: 403 }
+      );
+    }
+
+    // Anti-Doxxing Gate #3: Hourly IP Rate-Limit on OTP Issuance (blocks mass stalking)
+    if (body.action === "request_otp" && !checkOtpRateLimit(req, body.callerDid)) {
+      return NextResponse.json(
+        {
+          code: "ANTI_DOXXING_RATE_LIMITED",
+          error:
+            "ANTI_DOXXING_RATE_LIMITED: Too many self-ownership OTP requests from this network. Please wait up to 1 hour before requesting another code.",
+        },
+        { status: 429 }
       );
     }
 
