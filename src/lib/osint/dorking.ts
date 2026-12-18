@@ -217,24 +217,32 @@ export async function runDefensiveDorking(params: {
     specs.push({
       idPrefix: "dork-doc",
       vector: "dork_document",
-      label: "Google Dork: Public Files (PDF/XLSX/DOCX/CSV)",
-      query: `"${cleanName}" (filetype:pdf OR filetype:xlsx OR filetype:docx OR filetype:csv)`,
+      label: "Google Dork: Public Files (PDF/XLSX/XLS/DOCX/CSV)",
+      query: `"${cleanName}" (filetype:pdf OR filetype:xlsx OR filetype:xls OR filetype:docx OR filetype:csv)`,
+      requiredPhrase: cleanName,
+    });
+
+    specs.push({
+      idPrefix: "dork-cloud",
+      vector: "dork_repository",
+      label: "Google Dork: Open Cloud Sheets, Drive, Notion, Trello & S3 Buckets",
+      query: `"${cleanName}" (site:docs.google.com/spreadsheets OR site:drive.google.com/file OR site:notion.site OR site:trello.com OR site:s3.amazonaws.com OR site:storage.googleapis.com)`,
       requiredPhrase: cleanName,
     });
 
     specs.push({
       idPrefix: "dork-repo",
       vector: "dork_repository",
-      label: "Google Dork: Document Repos & CV Exposure",
-      query: `"${cleanName}" (site:scribd.com OR site:studocu.com OR site:academia.edu OR "curriculum vitae")`,
+      label: "Google Dork: Document Repos, Issuu & CV Exposure",
+      query: `"${cleanName}" (site:scribd.com OR site:studocu.com OR site:academia.edu OR site:issuu.com OR "curriculum vitae")`,
       requiredPhrase: cleanName,
     });
 
     specs.push({
       idPrefix: "dork-roster",
       vector: "dork_document",
-      label: "Google Dork: Identity & Roster Leak Markers",
-      query: `"${cleanName}" ("NIK" OR "NIM" OR "NIP" OR "No. HP" OR "Daftar Peserta" OR "Lampiran")`,
+      label: "Google Dork: Identity, KTP/NIK & Roster Leak Markers",
+      query: `"${cleanName}" ("NIK" OR "NIM" OR "NIP" OR "No. HP" OR "Daftar Peserta" OR "Lampiran" OR "KTP")`,
       requiredPhrase: cleanName,
     });
   }
@@ -248,8 +256,8 @@ export async function runDefensiveDorking(params: {
     specs.push({
       idPrefix: "dork-handle",
       vector: "dork_handle",
-      label: "Google Dork: Paste / Config / Log Exposure",
-      query: `${selectorClause} (site:pastebin.com OR site:gist.github.com OR filetype:env OR filetype:log)`,
+      label: "Google Dork: Pastes, Gists, SQL/ENV/BAK & Open Directories",
+      query: `${selectorClause} (site:pastebin.com OR site:gist.github.com OR site:rentry.co OR filetype:env OR filetype:log OR filetype:sql OR filetype:bak OR intitle:"index of")`,
       requiredPhrase: handleOrEmail,
       alternatePhrase: cleanEmail && cleanHandle ? cleanHandle : undefined,
     });
