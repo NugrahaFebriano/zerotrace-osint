@@ -40,6 +40,36 @@ export function FindingCard({ f }: { f: ScrubbedFinding }) {
       ? (VECTOR_LABEL_ID[f.vector] ?? f.vector)
       : (VECTOR_LABEL_EN[f.vector] ?? f.vector);
 
+  // High-signal PII exposure highlights parsed from live XposedOrNot breach metadata
+  const breachAlerts: Array<{ key: string; en: string; id: string; critical: boolean }> = [];
+  if (f.vector === "email_breach") {
+    const text = `${f.title_redacted} ${f.snippet_redacted}`;
+    if (/\b(phone|phones|mobile|sms|whatsapp|telephone|handphone)\b/i.test(text)) {
+      breachAlerts.push({
+        key: "phone",
+        en: "PHONE NUMBER EXPOSED IN BREACH",
+        id: "NO. HP BOCOR DI BREACH",
+        critical: true,
+      });
+    }
+    if (/\b(password|passwords|plaintext|easytocrack|credentials?)\b/i.test(text)) {
+      breachAlerts.push({
+        key: "password",
+        en: "PASSWORD EXPOSED IN BREACH",
+        id: "PASSWORD BOCOR DI BREACH",
+        critical: true,
+      });
+    }
+    if (/\b(address|addresses|physical|geographic|birth|dob|national id|passport|nik|ktp|ssn)\b/i.test(text)) {
+      breachAlerts.push({
+        key: "address_id",
+        en: "ADDRESS / ID EXPOSED IN BREACH",
+        id: "ALAMAT / DATA DIRI BOCOR",
+        critical: false,
+      });
+    }
+  }
+
   return (
     <article className="panel p-4 flex flex-col gap-2.5 hover:border-line-2 transition-colors">
       <div className="flex items-center gap-2 flex-wrap">
@@ -56,6 +86,23 @@ export function FindingCard({ f }: { f: ScrubbedFinding }) {
           </span>
         )}
       </div>
+
+      {breachAlerts.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {breachAlerts.map((a) => (
+            <span
+              key={a.key}
+              className={`mono text-[10px] font-bold tracking-wider px-2 py-0.5 border ${
+                a.critical
+                  ? "border-crit/60 bg-crit/15 text-crit"
+                  : "border-warn/60 bg-warn/15 text-warn"
+              }`}
+            >
+              {lang === "id" ? a.id : a.en}
+            </span>
+          ))}
+        </div>
+      )}
 
       <h3 className="text-sm font-medium text-text leading-snug break-words">{f.title_redacted}</h3>
 
