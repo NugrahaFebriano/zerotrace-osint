@@ -79,6 +79,7 @@ export default function ZeroTraceConsolePage() {
   const [showLlmProof, setShowLlmProof] = useState(false);
   const [copiedDid, setCopiedDid] = useState(false);
   const [walletNotice, setWalletNotice] = useState<string | null>(null);
+  const [showOptionalFields, setShowOptionalFields] = useState(false);
 
   const currentIdentityKey = `${activeDid}|${fullName.trim().toLowerCase()}|${email.trim().toLowerCase()}`;
   const isOwnershipValid = Boolean(
@@ -315,40 +316,40 @@ export default function ZeroTraceConsolePage() {
     : 0;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen w-full overflow-x-hidden flex flex-col">
       {/* Top Forensic Navigation & T3 DID Status Bar */}
-      <header className="border-b border-line bg-panel/90 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link href="/" title="Back to ZeroTrace Homepage">
-              <ZeroTraceLogo size={34} />
+      <header className="border-b border-line bg-panel/90 backdrop-blur sticky top-0 z-30 w-full">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link href="/" title="Back to ZeroTrace Homepage" className="shrink-0">
+              <ZeroTraceLogo size={32} />
             </Link>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Link href="/" className="mono text-sm font-bold tracking-wider text-text hover:text-ok">
                   ZERO<span className="text-ok">TRACE</span>
                 </Link>
-                <span className="mono text-[10px] px-1.5 py-0.5 border border-ok/40 bg-ok/10 text-ok">
+                <span className="hidden sm:inline-block mono text-[10px] px-1.5 py-0.5 border border-ok/40 bg-ok/10 text-ok">
                   SELF-OSINT SCANNER // T3N TEE
                 </span>
               </div>
-              <p className="mono text-[11px] text-dim hidden sm:block">
+              <p className="mono text-[11px] text-dim hidden md:block">
                 Confidential Self-OSINT · Anti-Doxxing Defensive Dorking · Zero-PII AI Defense
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-full">
             {/* Active T3 DID Pill */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-ok/40 bg-bg mono text-[11px]">
+            <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded border border-ok/40 bg-bg mono text-[10.5px] sm:text-[11px] max-w-full">
               <span className="h-2 w-2 rounded-full bg-ok shrink-0" />
-              <Fingerprint size={13} className="text-ok shrink-0" />
-              <span className="text-ok font-semibold">{t("Active DID:", "DID Aktif:")}</span>
-              <span className="text-text">
+              <Fingerprint size={13} className="text-ok shrink-0 hidden sm:inline" />
+              <span className="text-ok font-semibold shrink-0">DID:</span>
+              <span className="text-text truncate">
                 {sessionLoading
                   ? "handshaking..."
                   : activeDid
-                    ? `${activeDid.slice(0, 14)}…${activeDid.slice(-6)}`
+                    ? `${activeDid.slice(0, 12)}…${activeDid.slice(-5)}`
                     : "offline"}
               </span>
               {activeDid && (
@@ -359,8 +360,9 @@ export default function ZeroTraceConsolePage() {
                     setCopiedDid(true);
                     setTimeout(() => setCopiedDid(false), 1400);
                   }}
-                  className="text-muted hover:text-text ml-1 cursor-pointer"
+                  className="text-muted hover:text-text ml-0.5 cursor-pointer shrink-0"
                   title={t("Copy full T3 DID", "Salin penuh T3 DID")}
+                  aria-label={t("Copy full T3 DID", "Salin penuh T3 DID")}
                 >
                   {copiedDid ? <Check size={12} className="text-ok" /> : <Copy size={12} />}
                 </button>
@@ -372,8 +374,9 @@ export default function ZeroTraceConsolePage() {
                   setOwnershipGrantHash(null);
                   void rotate();
                 }}
-                className="text-muted hover:text-text ml-0.5 cursor-pointer"
+                className="text-muted hover:text-text ml-0.5 cursor-pointer shrink-0"
                 title={t("Rotate fresh local DID key", "Rotasi kunci DID lokal baru")}
+                aria-label={t("Rotate fresh local DID key", "Rotasi kunci DID lokal baru")}
               >
                 <RefreshCw size={11} />
               </button>
@@ -382,7 +385,7 @@ export default function ZeroTraceConsolePage() {
             <button
               type="button"
               onClick={handleConnectMetaMask}
-              className="btn !py-1.5 !px-2.5 !text-[11px]"
+              className="hidden sm:inline-flex btn !py-1.5 !px-2.5 !text-[11px]"
               title={t(
                 "Optional: Bind external Ethereum Wallet (SIWE) as T3 DID",
                 "Opsional: Gunakan Ethereum Wallet (SIWE) sebagai T3 DID"
@@ -401,8 +404,417 @@ export default function ZeroTraceConsolePage() {
         {scanning && <div className="scanbar" />}
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {/* Architecture Strip */}
+      <main className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
+        {/* Multi-Vector OSINT Console Input Form (FIRST — zero scrolling needed on mobile) */}
+        <section className="panel p-4 sm:p-5 space-y-4 sm:space-y-5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+            <div className="flex items-center gap-2">
+              <Terminal size={15} className="text-ok shrink-0" />
+              <h1 className="mono text-xs sm:text-sm font-bold tracking-wide text-text uppercase">
+                {t("Self-OSINT & Data Leak Scanner", "Pemindai Kebocoran Data Self-OSINT")}
+              </h1>
+            </div>
+            <div className="hidden md:flex flex-wrap items-center gap-2 mono text-[10.5px]">
+              <span className="px-2 py-0.5 rounded border border-line-2 text-muted">
+                Dorking:{" "}
+                <strong
+                  className={
+                    session?.capabilities.dorkingProvider &&
+                    session?.capabilities.dorkingProvider !== "unconfigured"
+                      ? "text-ok"
+                      : "text-warn"
+                  }
+                >
+                  {session?.capabilities.dorkingProvider === "unconfigured"
+                    ? "SET SERPER/BRAVE KEY"
+                    : session?.capabilities.dorkingProvider?.toUpperCase() || "CHECKING..."}
+                </strong>
+              </span>
+              <span className="px-2 py-0.5 rounded border border-line-2 text-muted">
+                Breach: <strong className="text-ok">XPOSEDORNOT + HIBP</strong>
+              </span>
+              <span className="px-2 py-0.5 rounded border border-line-2 text-muted">
+                Footprint: <strong className="text-ok">7 LIVE APIS</strong>
+              </span>
+            </div>
+          </div>
+
+          {/* Clean 2-Tab Mode Switcher (No duplicate checkboxes) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setFullNameEnabled(false)}
+              className={`p-3.5 rounded border text-left transition-colors cursor-pointer ${
+                !fullNameEnabled
+                  ? "border-ok bg-ok/10 text-text"
+                  : "border-line-2 bg-bg/50 text-muted hover:border-line"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-ok text-[13px]">
+                  {t("1. Quick Scan (No OTP)", "1. Cek Cepat (Tanpa OTP)")}
+                </span>
+                {!fullNameEnabled && (
+                  <span className="mono text-[10px] px-1.5 py-0.5 bg-ok text-black font-bold rounded shrink-0">
+                    {t("SELECTED", "AKTIF")}
+                  </span>
+                )}
+              </div>
+              <p className="text-muted mt-1 leading-relaxed text-[11.5px]">
+                {t(
+                  "Check email data breaches & username/GitHub leaks immediately.",
+                  "Cek kebocoran email (breach) & akun username langsung tanpa kode OTP."
+                )}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFullNameEnabled(true)}
+              className={`p-3.5 rounded border text-left transition-colors cursor-pointer ${
+                fullNameEnabled
+                  ? "border-warn bg-warn/10 text-text"
+                  : "border-line-2 bg-bg/50 text-muted hover:border-line"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-warn text-[13px]">
+                  {t("2. Full-Name Document Dork (OTP)", "2. Cek Nama Lengkap & PDF/NIK (OTP)")}
+                </span>
+                {fullNameEnabled && (
+                  <span className="mono text-[10px] px-1.5 py-0.5 bg-warn text-black font-bold rounded shrink-0">
+                    {t("SELECTED", "AKTIF")}
+                  </span>
+                )}
+              </div>
+              <p className="text-muted mt-1 leading-relaxed text-[11.5px]">
+                {t(
+                  "Find leaked public PDFs/Excel/NIK rosters under your full name (email OTP required).",
+                  "Cari file PDF/Excel/NIK publik atas nama lengkapmu (verifikasi OTP email)."
+                )}
+              </p>
+            </button>
+          </div>
+
+          {/* MODE 1: QUICK SCAN — Clean 2-input default */}
+          {!fullNameEnabled && (
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="min-w-0">
+                <label htmlFor="zt-quick-email" className="label block mb-1.5">
+                  {t("Email Address", "Alamat Email")}
+                </label>
+                <input
+                  id="zt-quick-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t("you@gmail.com", "emailkamu@gmail.com")}
+                  className="field"
+                />
+                <p className="text-[11.5px] text-muted mt-1">
+                  {t(
+                    "Checks XposedOrNot breaches (Tokopedia, etc.) & Gravatar",
+                    "Cek riwayat data breach (Tokopedia, dll.) & Gravatar"
+                  )}
+                </p>
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="zt-quick-user" className="label block mb-1.5">
+                  {t("Username / Handle (Optional)", "Username / Akun (Opsional)")}
+                </label>
+                <input
+                  id="zt-quick-user"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder={t("e.g. torvalds (handle, not full name)", "misal: budi99 (username, bukan nama lengkap)")}
+                  className="field"
+                />
+                <p className="text-[11.5px] text-muted mt-1">
+                  {t(
+                    "Checks GitHub commit email leaks, GitLab, Reddit, HN, npm, Keybase",
+                    "Cek bocoran email GitHub commit, GitLab, Reddit, HN, npm, Keybase"
+                  )}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* MODE 2: FULL-NAME DORKING — Straight Step 1 -> Step 2 -> Step 3 flow */}
+          {fullNameEnabled && (
+            <div
+              className={`rounded border p-3.5 sm:p-4 space-y-3.5 ${
+                isOwnershipValid ? "border-ok/50 bg-ok/5" : "border-warn/50 bg-warn/5"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="mono text-[11px] font-bold uppercase tracking-wide text-text">
+                  {t("Step 1 & 2 · Verify Your Name + Email in T3 TEE", "Langkah 1 & 2 · Verifikasi Nama + Email di T3 TEE")}
+                </span>
+                {isOwnershipValid ? (
+                  <span className="mono text-[10.5px] text-ok inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-ok/40 bg-ok/10">
+                    <ShieldCheck size={13} /> {t("Verified", "Terverifikasi")}: {ownershipGrantHash!.slice(0, 12)}…
+                  </span>
+                ) : (
+                  <span className="mono text-[10.5px] text-warn inline-flex items-center gap-1">
+                    <KeyRound size={12} /> {t("Anti-Doxxing Lock", "Kunci Anti-Doxxing")}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <label htmlFor="zt-full-name" className="label block mb-1">
+                    {t("1. Your Full Name", "1. Nama Lengkap Kamu")}
+                  </label>
+                  <input
+                    id="zt-full-name"
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder={t("e.g. Budi Santoso", "misal: Budi Santoso")}
+                    className="field"
+                  />
+                </div>
+
+                <div className="min-w-0">
+                  <label htmlFor="zt-deep-email" className="label block mb-1">
+                    {t("2. Email Containing Your Name", "2. Email yang Ada Unsur Namamu")}
+                  </label>
+                  <input
+                    id="zt-deep-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={t("e.g. budi.santoso@gmail.com", "misal: budi.santoso@gmail.com")}
+                    className="field"
+                  />
+                </div>
+              </div>
+
+              {!isOwnershipValid ? (
+                <div className="grid gap-2.5 sm:grid-cols-12 items-center pt-1">
+                  <div className="sm:col-span-5">
+                    <button
+                      type="button"
+                      disabled={ownershipBusy}
+                      onClick={handleRequestOtp}
+                      className="btn w-full min-h-[44px]"
+                    >
+                      <KeyRound size={13} />
+                      {ownershipBusy
+                        ? t("Sending OTP...", "Mengirim OTP...")
+                        : otpRequested
+                          ? t("Resend OTP Code", "Kirim Ulang Kode OTP")
+                          : t("3. Send OTP to Email", "3. Kirim Kode OTP ke Email")}
+                    </button>
+                  </div>
+
+                  <div className="sm:col-span-7 flex gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={otpInput}
+                      onChange={(e) => setOtpInput(e.target.value)}
+                      placeholder={t("6-digit OTP", "Kode 6 digit")}
+                      className="field min-w-0 flex-1"
+                    />
+                    <button
+                      type="button"
+                      disabled={ownershipBusy || otpInput.trim().length < 6}
+                      onClick={handleVerifyOtp}
+                      className="btn btn-primary min-h-[44px] shrink-0"
+                    >
+                      {t("Verify", "Verifikasi")}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mono text-xs text-ok">
+                  {t(
+                    "Verified in WASM enclave. Public PDF/Excel/Cloud/NIK dorking unlocked. Click Run Audit below.",
+                    "Terverifikasi di enclave WASM. Scan PDF/Excel/Cloud/NIK terbuka. Langsung klik Jalankan Audit di bawah."
+                  )}
+                </div>
+              )}
+
+              {(ownershipMsg || sandboxOtpHint) && (
+                <div className="mono text-xs text-muted border-t border-line pt-2 flex flex-wrap items-center justify-between gap-2 break-words">
+                  <span>{ownershipMsg}</span>
+                  {sandboxOtpHint && (
+                    <span className="text-warn">
+                      [Dev Sandbox OTP Preview: <strong>{sandboxOtpHint}</strong>:{" "}
+                      {t(
+                        "set GMAIL_USER + GMAIL_APP_PASSWORD for live inbox delivery",
+                        "isi GMAIL_USER + GMAIL_APP_PASSWORD untuk kirim ke inbox email asli"
+                      )}
+                      ]
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Collapsible Optional Fields (Domain, Password k-Anonymity, + Username in Mode 2) */}
+          <div className="border-t border-line pt-3">
+            <button
+              type="button"
+              onClick={() => setShowOptionalFields((v) => !v)}
+              className="mono text-[11px] text-muted hover:text-ok inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {showOptionalFields ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              {t(
+                "Optional: Add Domain, Password Check (k-Anonymity)" + (fullNameEnabled ? " & Username" : ""),
+                "Opsional: Tambah Domain, Cek Password (k-Anonymity)" + (fullNameEnabled ? " & Username" : "")
+              )}
+            </button>
+
+            {showOptionalFields && (
+              <div className="mt-3 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                {fullNameEnabled && (
+                  <div className="min-w-0">
+                    <label htmlFor="zt-opt-user" className="label block mb-1.5">
+                      {t("Username / Handle (Optional)", "Username / Akun (Opsional)")}
+                    </label>
+                    <input
+                      id="zt-opt-user"
+                      type="text"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder={t("e.g. torvalds", "misal: budi99")}
+                      className="field"
+                    />
+                  </div>
+                )}
+
+                <div className="min-w-0">
+                  <label htmlFor="zt-opt-domain" className="label block mb-1.5">
+                    {t("Personal / Business Domain", "Domain Pribadi / Bisnis")}
+                  </label>
+                  <input
+                    id="zt-opt-domain"
+                    type="text"
+                    value={domain}
+                    onChange={(e) => setDomain(e.target.value)}
+                    placeholder={t("example.com", "contoh.id")}
+                    className="field"
+                  />
+                  <p className="text-[11px] text-muted mt-1">
+                    {t("crt.sh subdomains & SPF/DMARC audit", "Subdomain crt.sh & audit SPF/DMARC")}
+                  </p>
+                </div>
+
+                <div className="min-w-0">
+                  <label htmlFor="zt-opt-pwd" className="label block mb-1.5">
+                    {t("Password Leak Check (Local SHA-1)", "Cek Kebocoran Password (SHA-1 Lokal)")}
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="zt-opt-pwd"
+                      type={showPassword ? "text" : "password"}
+                      value={passwordCandidate}
+                      onChange={(e) => void handlePasswordChange(e.target.value)}
+                      placeholder={t("Hashed locally in browser", "Di-hash lokal di browser")}
+                      className="field !pr-9"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-dim hover:text-text"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-muted mt-1">
+                    {kanonPrefixPreview ? (
+                      <>
+                        {t("Only 5-char prefix ", "Hanya prefix 5-char ")}
+                        <code className="mono text-ok">{kanonPrefixPreview}*****</code>
+                        {t(" sent to HIBP", " dikirim ke HIBP")}
+                      </>
+                    ) : (
+                      t("Never leaves your browser", "Password asli tidak pernah dikirim keluar")
+                    )}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+              <button
+                type="button"
+                disabled={
+                  scanning ||
+                  sessionLoading ||
+                  (fullNameEnabled && !isOwnershipValid)
+                }
+                onClick={() => void executeScan(false)}
+                className="btn btn-primary min-h-[44px] w-full sm:w-auto justify-center !px-5 !py-2.5"
+              >
+                <Search size={14} />
+                {scanning
+                  ? t(
+                      "Scanning & Scrubbing PII in TEE...",
+                      "Memindai & Menyensor PII di TEE..."
+                    )
+                  : fullNameEnabled
+                    ? isOwnershipValid
+                      ? t("Run Full-Name + OSINT Audit", "Jalankan Audit Nama + OSINT")
+                      : t("Verify OTP Above First", "Verifikasi OTP di Atas Dulu")
+                    : t("Run Quick Audit Now", "Mulai Cek Sekarang")}
+              </button>
+
+              {fullNameEnabled && fullName.trim() && email.trim() && (
+                <button
+                  type="button"
+                  disabled={scanning}
+                  onClick={() => void executeScan(true)}
+                  className="btn min-h-[44px] w-full sm:w-auto justify-center !py-2.5 text-muted"
+                  title={t(
+                    "Demonstrate T3 TEE cryptographic refusal when a caller attempts full-name dorking without a valid self-ownership grant",
+                    "Demonstrasikan penolakan kriptografis T3 TEE jika pihak ketiga mencoba men-dork nama tanpa bukti kepemilikan"
+                  )}
+                >
+                  <ShieldAlert size={13} className="text-crit" />{" "}
+                  {t("Test Anti-Doxxing Block", "Uji Blokir Anti-Doxxing")}
+                </button>
+              )}
+            </div>
+
+            <span className="mono text-[10.5px] text-dim text-center sm:text-right">
+              100% Real Public APIs · 0% Mock · 0% PII Stored
+            </span>
+          </div>
+
+          {walletNotice && (
+            <div className="rounded border border-info/40 bg-info/10 p-3 flex items-center justify-between gap-2.5 mono text-xs text-info">
+              <span>{walletNotice}</span>
+              <button
+                type="button"
+                onClick={() => setWalletNotice(null)}
+                className="text-muted hover:text-text shrink-0 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
+          {scanError && (
+            <div className="rounded border border-crit/50 bg-crit/10 p-3.5 flex items-start gap-2.5 mono text-xs text-crit">
+              <AlertTriangle size={15} className="shrink-0 mt-0.5" />
+              <div className="break-words">{scanError}</div>
+            </div>
+          )}
+        </section>
+
+        {/* Architecture Strip (Compact, placed BELOW the form so users act immediately) */}
         <section className="grid gap-3 sm:grid-cols-3">
           <div className="panel p-3.5 flex items-start gap-3">
             <ShieldCheck size={17} className="text-ok shrink-0 mt-0.5" />
@@ -452,391 +864,6 @@ export default function ZeroTraceConsolePage() {
               </p>
             </div>
           </div>
-        </section>
-
-        {/* Multi-Vector OSINT Console Input Form */}
-        <section className="panel p-5 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-            <div className="flex items-center gap-2">
-              <Terminal size={15} className="text-ok" />
-              <h1 className="mono text-sm font-bold tracking-wide text-text uppercase">
-                Multi-Vector Self-OSINT &amp; Defensive Dorking Console
-              </h1>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 mono text-[10.5px]">
-              <span className="px-2 py-0.5 rounded border border-ok/40 bg-ok/10 text-ok font-semibold">
-                {t("QUICK AUDIT: NO OTP NEEDED", "QUICK AUDIT: TANPA OTP")}
-              </span>
-              <span className="px-2 py-0.5 rounded border border-line-2 text-muted">
-                Dorking:{" "}
-                <strong
-                  className={
-                    session?.capabilities.dorkingProvider &&
-                    session?.capabilities.dorkingProvider !== "unconfigured"
-                      ? "text-ok"
-                      : "text-warn"
-                  }
-                >
-                  {session?.capabilities.dorkingProvider === "unconfigured"
-                    ? "SET SERPER/BRAVE KEY"
-                    : session?.capabilities.dorkingProvider?.toUpperCase() || "CHECKING..."}
-                </strong>
-              </span>
-              <span className="px-2 py-0.5 rounded border border-line-2 text-muted">
-                Breach: <strong className="text-ok">XPOSEDORNOT + HIBP K-ANON</strong>
-              </span>
-              <span className="px-2 py-0.5 rounded border border-line-2 text-muted">
-                Footprint: <strong className="text-ok">7 LIVE APIS</strong>
-              </span>
-              <span className="px-2 py-0.5 rounded border border-line-2 text-muted">
-                Domain: <strong className="text-ok">CRT.SH + DOH DNS</strong>
-              </span>
-            </div>
-          </div>
-
-          {/* 2-Mode Clarity Banner: Quick Audit vs Deep Full-Name Dorking */}
-          <div className="grid sm:grid-cols-2 gap-3 text-xs">
-            <button
-              type="button"
-              onClick={() => setFullNameEnabled(false)}
-              className={`p-3.5 rounded border text-left transition-colors cursor-pointer ${
-                !fullNameEnabled
-                  ? "border-ok/60 bg-ok/10 text-text"
-                  : "border-line-2 bg-bg/50 text-muted hover:border-line"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-ok text-[13px]">
-                  {t("Mode A · Quick Audit (Instant, No OTP)", "Mode A · Quick Audit (Langsung, Tanpa OTP)")}
-                </span>
-                {!fullNameEnabled && (
-                  <span className="mono text-[10px] px-1.5 py-0.5 bg-ok text-black font-bold rounded">
-                    ACTIVE
-                  </span>
-                )}
-              </div>
-              <p className="text-muted mt-1.5 leading-relaxed">
-                {t(
-                  "Enter any Username, Email, Domain, or Password below and click Run Audit immediately (no OTP needed).",
-                  "Isi Username, Email, Domain, atau Password di bawah lalu langsung klik Jalankan Audit (tanpa perlu OTP)."
-                )}
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFullNameEnabled((v) => !v)}
-              className={`p-3.5 rounded border text-left transition-colors cursor-pointer ${
-                fullNameEnabled
-                  ? "border-warn/60 bg-warn/10 text-text"
-                  : "border-line-2 bg-bg/50 text-muted hover:border-line"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-warn text-[13px]">
-                  {t("Mode B · Deep Name Dorking (OTP Protected)", "Mode B · Deep Name Dorking (Kunci OTP)")}
-                </span>
-                <span className="mono text-[10px] px-1.5 py-0.5 border border-warn/40 text-warn rounded">
-                  {fullNameEnabled ? "ON" : t("CLICK TO ENABLE", "KLIK UNTUK AKTIFKAN")}
-                </span>
-              </div>
-              <p className="text-muted mt-1.5 leading-relaxed">
-                {t(
-                  "Optional: scan public Google PDFs/Excel/NIK rosters under your full name after T3 TEE email verification.",
-                  "Opsional: pindai PDF/Excel/NIK publik atas nama lengkapmu setelah verifikasi OTP di T3 TEE."
-                )}
-              </p>
-            </button>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <label className="label block mb-1.5">
-                {t("Username / Developer Handle", "Username / Developer Handle")}
-              </label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder={t("e.g. torvalds", "misal: torvalds")}
-                className="field"
-              />
-              <p className="text-[11.5px] text-muted mt-1.5">
-                GitHub commit email, GitLab, HN, Reddit, npm, Keybase
-              </p>
-            </div>
-
-            <div>
-              <label className="label block mb-1.5">
-                {t("Personal / Work Email", "Email Pribadi / Kerja")}
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t("you@domain.com", "nama@instansi.ac.id")}
-                className="field"
-              />
-              <p className="text-[11.5px] text-muted mt-1.5">
-                {t(
-                  "XposedOrNot breach history, Gravatar MD5 & OTP target",
-                  "XposedOrNot breach history, Gravatar MD5, & target OTP"
-                )}
-              </p>
-            </div>
-
-            <div>
-              <label className="label block mb-1.5">
-                {t("Personal / Business Domain (Optional)", "Domain Pribadi / Bisnis (Opsional)")}
-              </label>
-              <input
-                type="text"
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-                placeholder={t("example.com", "contoh.id")}
-                className="field"
-              />
-              <p className="text-[11.5px] text-muted mt-1.5">
-                {t("CT log subdomains (crt.sh) & SPF/DMARC audit", "Subdomain CT log (crt.sh) & audit SPF/DMARC")}
-              </p>
-            </div>
-
-            <div>
-              <label className="label block mb-1.5">
-                {t("Password Check (k-Anonymity · Optional)", "Cek Password (k-Anonymity · Opsional)")}
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={passwordCandidate}
-                  onChange={(e) => void handlePasswordChange(e.target.value)}
-                  placeholder={t("Hashed via SHA-1 locally in browser", "Di-hash SHA-1 lokal di browser")}
-                  className="field !pr-9"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-dim hover:text-text"
-                  aria-label="Toggle password visibility"
-                >
-                  {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                </button>
-              </div>
-              <p className="text-[11.5px] text-muted mt-1.5">
-                {kanonPrefixPreview ? (
-                  <>
-                    {t("Only 5-char prefix ", "Hanya prefix 5-char ")}
-                    <code className="mono text-ok">{kanonPrefixPreview}*****</code>
-                    {t(" is sent to HIBP", " dikirim ke HIBP")}
-                  </>
-                ) : (
-                  t(
-                    "Raw password never leaves your browser",
-                    "Password asli tidak pernah dikirim keluar browser"
-                  )
-                )}
-              </p>
-            </div>
-          </div>
-
-          {/* T3 TEE Anti-Doxxing Locked Full-Name Dorking Box */}
-          <div
-            className={`rounded border p-4 transition-colors ${
-              fullNameEnabled
-                ? isOwnershipValid
-                  ? "border-ok/50 bg-ok/5"
-                  : "border-warn/50 bg-warn/5"
-                : "border-line-2 bg-bg/60"
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={fullNameEnabled}
-                  onChange={(e) => setFullNameEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-emerald-500"
-                />
-                <span className="mono text-xs font-bold uppercase tracking-wide text-text">
-                  {t(
-                    "Enable Deep Full-Name Defensive Dorking (PDF / XLSX / CV / Rosters / National ID)",
-                    "Aktifkan Deep Full-Name Defensive Dorking (PDF / XLSX / CV / SK / NIK)"
-                  )}
-                </span>
-              </label>
-
-              {isOwnershipValid ? (
-                <span className="mono text-[11px] text-ok inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-ok/40 bg-ok/10">
-                  <ShieldCheck size={13} /> Self-Ownership Grant:{" "}
-                  {ownershipGrantHash!.slice(0, 14)}…
-                </span>
-              ) : (
-                <span className="mono text-[11px] text-warn inline-flex items-center gap-1.5">
-                  <KeyRound size={12} />{" "}
-                  {t(
-                    "Requires Verified Self-Ownership in T3 TEE (Anti-Doxxing)",
-                    "Wajib Verifikasi Kepemilikan di T3 TEE (Anti-Doxxing)"
-                  )}
-                </span>
-              )}
-            </div>
-
-            {fullNameEnabled && (
-              <div className="mt-3.5 grid gap-3 lg:grid-cols-12 items-end">
-                <div className="lg:col-span-5">
-                  <label className="label block mb-1">
-                    {t("Verified Full Name (Self Only)", "Nama Lengkap Terverifikasi (Milik Sendiri)")}
-                  </label>
-                  <input
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder={t(
-                      "Your legal / full name tied to your verified email",
-                      "Nama lengkap sesuai identitas & akun email Anda"
-                    )}
-                    className="field"
-                  />
-                </div>
-
-                {!isOwnershipValid && (
-                  <>
-                    <div className="lg:col-span-3">
-                      <button
-                        type="button"
-                        disabled={ownershipBusy}
-                        onClick={handleRequestOtp}
-                        className="btn w-full"
-                      >
-                        <KeyRound size={13} />
-                        {ownershipBusy
-                          ? t("Processing...", "Memproses...")
-                          : otpRequested
-                            ? t("Resend OTP", "Kirim Ulang OTP")
-                            : t("1. Request TEE OTP", "1. Minta Kode OTP TEE")}
-                      </button>
-                    </div>
-
-                    <div className="lg:col-span-4 flex gap-2">
-                      <input
-                        type="text"
-                        maxLength={6}
-                        value={otpInput}
-                        onChange={(e) => setOtpInput(e.target.value)}
-                        placeholder="6-digit OTP"
-                        className="field"
-                      />
-                      <button
-                        type="button"
-                        disabled={ownershipBusy || otpInput.trim().length < 6}
-                        onClick={handleVerifyOtp}
-                        className="btn btn-primary shrink-0"
-                      >
-                        {t("2. Verify in WASM", "2. Verifikasi di WASM")}
-                      </button>
-                    </div>
-                  </>
-                )}
-
-                {isOwnershipValid && (
-                  <div className="lg:col-span-7 mono text-xs text-ok">
-                    {t(
-                      "✓ Cryptographically bound to your DID. Public document dorks (filetype:pdf|xlsx|docx|csv, scribd/studocu, ID rosters) unlocked by enclave.",
-                      "✓ Terkunci ke DID Anda. Query dork dokumen publik (filetype:pdf|xlsx|docx|csv, scribd/studocu, NIK/Daftar Peserta) diizinkan oleh enclave."
-                    )}
-                  </div>
-                )}
-
-                {(ownershipMsg || sandboxOtpHint) && (
-                  <div className="lg:col-span-12 mono text-xs text-muted border-t border-line pt-2 flex flex-wrap items-center justify-between gap-2">
-                    <span>{ownershipMsg}</span>
-                    {sandboxOtpHint && (
-                      <span className="text-warn">
-                        [Dev Sandbox OTP Preview: <strong>{sandboxOtpHint}</strong>:{" "}
-                        {t(
-                          "set GMAIL_USER + GMAIL_APP_PASSWORD for live inbox delivery",
-                          "isi GMAIL_USER + GMAIL_APP_PASSWORD untuk kirim ke inbox email asli"
-                        )}
-                        ]
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={
-                  scanning ||
-                  sessionLoading ||
-                  (fullNameEnabled && !isOwnershipValid)
-                }
-                onClick={() => void executeScan(false)}
-                className="btn btn-primary !px-5 !py-2.5"
-              >
-                <Search size={14} />
-                {scanning
-                  ? t(
-                      "Scanning & Scrubbing PII inside WASM TEE...",
-                      "Memindai & Menyensor PII di WASM TEE..."
-                    )
-                  : fullNameEnabled
-                    ? t(
-                        "Run Deep Self-OSINT + Dorking Audit",
-                        "Jalankan Deep Self-OSINT + Dorking Audit"
-                      )
-                    : t(
-                        "Run Quick Self-OSINT Audit (No OTP)",
-                        "Jalankan Quick Self-OSINT Audit (Tanpa OTP)"
-                      )}
-              </button>
-
-              {fullName.trim() && email.trim() && (
-                <button
-                  type="button"
-                  disabled={scanning}
-                  onClick={() => void executeScan(true)}
-                  className="btn !py-2.5 text-muted"
-                  title={t(
-                    "Demonstrate T3 TEE cryptographic refusal when a caller attempts full-name dorking without a valid self-ownership grant",
-                    "Demonstrasikan penolakan kriptografis T3 TEE jika pihak ketiga mencoba men-dork nama tanpa bukti kepemilikan"
-                  )}
-                >
-                  <ShieldAlert size={13} className="text-crit" />{" "}
-                  {t("Test Anti-Doxxing Block", "Uji Blokir Anti-Doxxing")}
-                </button>
-              )}
-            </div>
-
-            <span className="mono text-[11px] text-dim">
-              100% Real Public APIs · 0% Mock Data · 0% PII Stored
-            </span>
-          </div>
-
-          {walletNotice && (
-            <div className="rounded border border-info/40 bg-info/10 p-3 flex items-center justify-between gap-2.5 mono text-xs text-info">
-              <span>{walletNotice}</span>
-              <button
-                type="button"
-                onClick={() => setWalletNotice(null)}
-                className="text-muted hover:text-text shrink-0 cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-          )}
-
-          {scanError && (
-            <div className="rounded border border-crit/50 bg-crit/10 p-3.5 flex items-start gap-2.5 mono text-xs text-crit">
-              <AlertTriangle size={15} className="shrink-0 mt-0.5" />
-              <div className="break-words">{scanError}</div>
-            </div>
-          )}
         </section>
 
         {/* ================================================================= */}
@@ -1023,8 +1050,8 @@ export default function ZeroTraceConsolePage() {
 
             {/* OUTPUT 3: Interactive Identity & Attack-Path Graph + Zero-PII AI Security Agent */}
             <section className="grid gap-4 lg:grid-cols-12">
-              <div className="lg:col-span-7 panel p-5">
-                <div className="flex items-center justify-between mb-3">
+              <div className="lg:col-span-7 min-w-0 panel p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <span className="label">
                     3A · Interactive Zero-Exposure Identity &amp; Attack-Path Graph
                   </span>
@@ -1041,7 +1068,7 @@ export default function ZeroTraceConsolePage() {
                 />
               </div>
 
-              <div className="lg:col-span-5 panel p-5 flex flex-col justify-between gap-3">
+              <div className="lg:col-span-5 min-w-0 panel p-4 sm:p-5 flex flex-col justify-between gap-3">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="label inline-flex items-center gap-1.5">

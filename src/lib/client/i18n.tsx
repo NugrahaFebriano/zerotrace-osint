@@ -33,6 +33,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === "en" || saved === "id") {
       setLangState(saved);
+    } else if (typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("id")) {
+      setLangState("id");
     }
   }, []);
 
