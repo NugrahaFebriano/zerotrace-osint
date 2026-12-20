@@ -537,6 +537,22 @@ export default function ZeroTraceConsolePage() {
                     "Cek bocoran email GitHub commit, GitLab, Reddit, HN, npm, Keybase"
                   )}
                 </p>
+                {username.trim().includes(" ") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFullName(username.trim());
+                      setUsername("");
+                      setFullNameEnabled(true);
+                    }}
+                    className="mt-2 w-full text-left px-2.5 py-2 rounded border border-warn/50 bg-warn/10 text-warn text-[11.5px] font-medium hover:bg-warn/15 transition-colors cursor-pointer"
+                  >
+                    {t(
+                      `Looks like a full name ("${username.trim()}") — click here to switch to Full-Name Dork (Tab 2) →`,
+                      `Terlihat seperti Nama Lengkap ("${username.trim()}") — klik di sini untuk pindah ke Cek Nama Lengkap (Tab 2) →`
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           )}

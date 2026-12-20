@@ -70,6 +70,44 @@ function hitContainsExactSubject(
   return false;
 }
 
+function sanitizeResultUrl(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    if (host.includes("google.") && (parsed.pathname === "/url" || parsed.pathname === "/goto")) {
+      const target = parsed.searchParams.get("q") || parsed.searchParams.get("url");
+      if (target && /^https?:\/\//i.test(target)) {
+        return target.trim();
+      }
+      // Opaque internal Google redirect token (e.g. CAESbQ...) — drop so links are always clean
+      return null;
+    }
+    return trimmed;
+  } catch {
+    return null;
+  }
+}
+
+function isProfileFootprintHost(url: string): boolean {
+  const lower = url.toLowerCase();
+  return [
+    "github.com/",
+    "gitlab.com/",
+    "linkedin.com/",
+    "instagram.com/",
+    "youtube.com/",
+    "medium.com/",
+    "dev.to/",
+    "x.com/",
+    "twitter.com/",
+    "facebook.com/",
+    "scholar.google.",
+    "orcid.org/",
+    "researchgate.net/",
+  ].some((h) => lower.includes(h));
+}
+
 function isNoisyAggregator(url: string): boolean {
   const lower = url.toLowerCase();
   return NOISY_DOMAINS.some((d) => lower.includes(d));
@@ -77,7 +115,7 @@ function isNoisyAggregator(url: string): boolean {
 
 function hasCorroboratingSignals(
   hit: SearchHit,
-  params: { email?: string; username?: string; domain?: string }
+  params: { fullName?: string; email?: string; username?: string; domain?: string }
 ): boolean {
   const combined = `${hit.title} ${hit.snippet} ${hit.link}`.toLowerCase();
   if (params.email?.trim()) {
@@ -99,9 +137,18 @@ function hasCorroboratingSignals(
   if (params.domain?.trim()) {
     if (combined.includes(params.domain.trim().toLowerCase())) return true;
   }
-  // Explicit sensitive PII markers in snippet
+  // Distinct 3+ token full-name match directly in page title or profile URL slug
+  if (params.fullName?.trim()) {
+    const nameTokens = normalizeForMatch(params.fullName).split(" ").filter((t) => t.length >= 3);
+    if (nameTokens.length >= 3) {
+      const normTitleAndUrl = normalizeForMatch(`${hit.title} ${decodeURIComponent(hit.link)}`);
+      const exactJoined = nameTokens.join(" ");
+      if (normTitleAndUrl.includes(exactJoined)) return true;
+    }
+  }
+  // Explicit sensitive PII, academic, or personal-domain markers in snippet
   if (
-    /\b(\d{16}|08\d{8,12}|\+628\d{7,11}|nik\b|nim\b|nip\b|tanggal lahir|alamat|curriculum vitae)/i.test(
+    /\b(\d{16}|08\d{8,12}|\+628\d{7,11}|nik\b|nim\b|nip\b|tanggal lahir|alamat|curriculum vitae|universitas|mahasiswa|\.my\.id\b|\.ac\.id\b)/i.test(
       combined
     )
   ) {
@@ -117,7 +164,7 @@ async function querySerper(query: string, apiKey: string): Promise<SearchHit[]> 
       "X-API-KEY": apiKey,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ q: query, num: 6 }),
+    body: JSON.stringify({ q: query, num: 8 }),
     signal: AbortSignal.timeout(9000),
   });
 
@@ -245,6 +292,22 @@ export async function runDefensiveDorking(params: {
       query: `"${cleanName}" ("NIK" OR "NIM" OR "NIP" OR "No. HP" OR "Daftar Peserta" OR "Lampiran" OR "KTP")`,
       requiredPhrase: cleanName,
     });
+
+    specs.push({
+      idPrefix: "dork-gov-edu",
+      vector: "dork_document",
+      label: "Google Dork: Academic (.ac.id/.edu) & Government (.go.id) Portals",
+      query: `"${cleanName}" (site:.ac.id OR site:.go.id OR site:.sch.id OR site:.edu)`,
+      requiredPhrase: cleanName,
+    });
+
+    specs.push({
+      idPrefix: "dork-web-footprint",
+      vector: "dork_document",
+      label: "Google Dork: Exact Full-Name Public Profiles, Domains & Web Exposure",
+      query: `"${cleanName}"`,
+      requiredPhrase: cleanName,
+    });
   }
 
   const handleOrEmail = cleanEmail || cleanHandle;
@@ -291,25 +354,32 @@ export async function runDefensiveDorking(params: {
     if (res.status !== "fulfilled") continue;
     const { spec, hits } = res.value;
     hits.forEach((hit, idx) => {
-      const normUrl = hit.link.trim();
-      if (seenUrls.has(normUrl)) return;
+      const cleanUrl = sanitizeResultUrl(hit.link);
+      if (!cleanUrl || seenUrls.has(cleanUrl)) return;
+      const normalizedHit: SearchHit = { ...hit, link: cleanUrl };
 
       // Guard 1: Reject noisy aggregator / name-dictionary SEO spam
-      if (isNoisyAggregator(normUrl)) {
+      if (isNoisyAggregator(cleanUrl)) {
         filteredFalsePositives += 1;
         return;
       }
 
       // Guard 2: Reject search engine unquoted fuzzy fallbacks where subject phrase is absent
-      if (!hitContainsExactSubject(hit, spec.requiredPhrase, spec.alternatePhrase)) {
+      if (!hitContainsExactSubject(normalizedHit, spec.requiredPhrase, spec.alternatePhrase)) {
         filteredFalsePositives += 1;
         return;
       }
 
-      seenUrls.add(normUrl);
+      seenUrls.add(cleanUrl);
 
-      const badge = detectBadge(normUrl, hit.title);
-      const corroborated = hasCorroboratingSignals(hit, {
+      const badge = detectBadge(cleanUrl, normalizedHit.title);
+      const effectiveVector: VectorKind =
+        spec.idPrefix === "dork-web-footprint" && badge === "WEB" && isProfileFootprintHost(cleanUrl)
+          ? "username_footprint"
+          : spec.vector;
+
+      const corroborated = hasCorroboratingSignals(normalizedHit, {
+        fullName: cleanName,
         email: cleanEmail,
         username: cleanHandle,
         domain: params.domain,
@@ -317,19 +387,19 @@ export async function runDefensiveDorking(params: {
 
       const tags = [
         provider,
-        spec.vector,
+        effectiveVector,
         corroborated ? "corroborated-match" : "homonym-possible",
       ];
 
       findings.push({
         id: `${spec.idPrefix}-${idx}-${findings.length}`,
-        vector: spec.vector,
+        vector: effectiveVector,
         badge,
-        title: corroborated ? hit.title : `${hit.title} [Verify Homonym]`,
-        source_url: normUrl,
-        snippet: hit.snippet || "Indexed public result matched exact defensive dork phrase.",
+        title: corroborated ? normalizedHit.title : `${normalizedHit.title} [Verify Homonym]`,
+        source_url: cleanUrl,
+        snippet: normalizedHit.snippet || "Indexed public result matched exact defensive dork phrase.",
         source_label: corroborated ? spec.label : `${spec.label} · Uncorroborated Name Match`,
-        published_date: hit.date || null,
+        published_date: normalizedHit.date || null,
         metadata_tags: tags,
       });
     });
