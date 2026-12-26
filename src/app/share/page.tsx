@@ -44,7 +44,15 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: [`/api/og?${qs}`],
+      images: [
+        {
+          url: `/api/og?${qs}`,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",

@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const accent =
     score >= 60 ? "#ff4545" : score >= 35 ? "#f5a623" : "#c5ff4a";
 
-  return new ImageResponse(
+  const img = new ImageResponse(
     (
       <div
         style={{
@@ -217,4 +217,16 @@ export async function GET(req: Request) {
       height: 630,
     }
   );
+
+  // Buffer stream so Twitterbot/X receives an explicit Content-Length (not Transfer-Encoding: chunked)
+  // and Vercel Edge CDN caches the rendered PNG card instantaneously.
+  const buf = await img.arrayBuffer();
+  return new Response(buf, {
+    status: 200,
+    headers: {
+      "Content-Type": "image/png",
+      "Content-Length": String(buf.byteLength),
+      "Cache-Control": "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
+    },
+  });
 }
